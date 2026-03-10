@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+             https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <persistence-unit name="QuikPayPU" transaction-type="JTA">
+
+        <description>Persistence Unit pour QuikPay - WildFly + MySQL</description>
+
+        <!-- Fournisseur JPA géré par WildFly (Hibernate est embarqué) -->
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Datasource JNDI configurée dans WildFly il faut avoir même nom dans config de wildfly-->
+        <jta-data-source>java:/jdbc/QuikPayDS</jta-data-source>
+
+        <!-- Vos classes entités (ajoutez-les ici) -->
+        <!-- <class>oi.hamadeni.model.User</class> -->
+
+        <properties>
+            <!-- Dialecte MySQL pour Hibernate 6 -->
+            <property name="hibernate.dialect"
+                      value="org.hibernate.dialect.MySQLDialect"/>
+
+            <!-- DDL : update en dev, validate en prod -->
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+
+            <!-- Afficher les requêtes SQL dans les logs -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+
+            <!-- Timezone UTC recommandé avec MySQL -->
+            <property name="hibernate.jdbc.time_zone" value="UTC"/>
+
+            <!-- Compatibilité Jakarta EE 10 / Hibernate 6 -->
+            <property name="hibernate.transaction.jta.platform"
+                      value="org.hibernate.engine.transaction.jta.platform.internal.JBossAppServerJtaPlatform"/>
+        </properties>
+
+    </persistence-unit>
+
+</persistence>
