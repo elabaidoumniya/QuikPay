@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import oi.hamadeni.quikpay.enums.Role;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "utilisateurs")
@@ -29,10 +30,19 @@ public abstract class Utilisateur implements Serializable {
 
     @Column(name = "prenom", nullable = false, length = 50)
     private String prenom;
+    @Column(name = "telephone", length = 20)
+    private String telephone;
+
+    @Column(name = "date_creation", nullable = false)
+    private LocalDate dateCreation;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 30)
     private Role role;
+    //les relations
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "entreprise_id", nullable = true)
+    private Entreprise entreprise;
 
     protected Utilisateur() {}
 
@@ -66,5 +76,33 @@ public abstract class Utilisateur implements Serializable {
         return "Utilisateur{id=" + id + ", email='" + email +
                 "', nom='" + nom + "', prenom='" + prenom +
                 "', role=" + role + "}";
+    }
+    //helpers bidirectionnels
+    public void setEntreprise(Entreprise entreprise) {
+        this.entreprise = entreprise;
+    }
+
+    public Entreprise getEntreprise() {
+        return entreprise;
+    }
+    @PrePersist
+    public void prePersist() {
+        this.dateCreation = LocalDate.now();
+    }
+
+    public String getTelephone() {
+        return telephone;
+    }
+
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
+    }
+
+    public LocalDate getDateCreation() {
+        return dateCreation;
+    }
+
+    public void setDateCreation(LocalDate dateCreation) {
+        this.dateCreation = dateCreation;
     }
 }

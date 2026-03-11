@@ -29,17 +29,17 @@ public class Employe extends Utilisateur implements Serializable {
 
     // ─── Relations ───────────────────────────────────────────────
 
-//    @OneToOne(mappedBy = "employe",
-//            cascade = CascadeType.ALL,
-//            fetch = FetchType.LAZY,
-//            orphanRemoval = true)
-//    private Contrat contrat;
-//
-//    @OneToMany(mappedBy = "employe",
-//            cascade = CascadeType.ALL,
-//            fetch = FetchType.LAZY,
-//            orphanRemoval = true)
-//    private List<CompteBancaire> comptesBancaires = new ArrayList<>();
+    @OneToOne(mappedBy = "employe",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.LAZY,
+            orphanRemoval = true) //ceci garanti suppresion de ancien contrat
+    private Contrat contrat;
+
+    @OneToMany(mappedBy = "employe",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.LAZY,
+            orphanRemoval = true)
+    private List<CompteBancaire> comptesBancaires = new ArrayList<>();
 
     // ─── Constructeurs ───────────────────────────────────────────
     public Employe() {}
@@ -56,20 +56,20 @@ public class Employe extends Utilisateur implements Serializable {
 
     // ─── Helpers pour maintenir la cohérence bidirectionnelle ────
 
-//    public void setContrat(Contrat contrat) {
-//        this.contrat = contrat;
-//        if (contrat != null) contrat.setEmploye(this);
-//    }
-//
-//    public void addCompteBancaire(CompteBancaire compte) {
-//        comptesBancaires.add(compte);
-//        compte.setEmploye(this);
-//    }
-//
-//    public void removeCompteBancaire(CompteBancaire compte) {
-//        comptesBancaires.remove(compte);
-//        compte.setEmploye(null);
-//    }
+    public void setContrat(Contrat contrat) {
+        this.contrat = contrat;
+        if (contrat != null) contrat.setEmploye(this);
+    }
+
+    public void addCompteBancaire(CompteBancaire compte) {
+        comptesBancaires.add(compte);
+        compte.setEmploye(this);
+    }
+
+    public void removeCompteBancaire(CompteBancaire compte) {
+        comptesBancaires.remove(compte);
+        compte.setEmploye(null);
+    }
 
     // ─── Getters & Setters ───────────────────────────────────────
     public String getCin()                        { return cin; }
@@ -84,12 +84,12 @@ public class Employe extends Utilisateur implements Serializable {
     public LocalDate getDateEmbauche()            { return dateEmbauche; }
     public void setDateEmbauche(LocalDate date)   { this.dateEmbauche = date; }
 
-//    public Contrat getContrat()                   { return contrat; }
-//
-//    public List<CompteBancaire> getComptesBancaires() { return comptesBancaires; }
-//    public void setComptesBancaires(List<CompteBancaire> comptes) {
-//        this.comptesBancaires = comptes;
-//    }
+    public Contrat getContrat()                   { return contrat; }
+
+    public List<CompteBancaire> getComptesBancaires() { return comptesBancaires; }
+    public void setComptesBancaires(List<CompteBancaire> comptes) {
+        this.comptesBancaires = comptes;
+    }
 
     @Override
     public String toString() {
