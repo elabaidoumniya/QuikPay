@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <title><ui:insert name="title">QuikPay — RH</ui:insert></title>
+    <h:outputStylesheet library="css" name="quikpay.css"/>
+    <style>
+        .topbar-user form .btn-logout,
+        .topbar-user .btn-logout {
+            background: rgba(192,57,43,0.12) !important;
+            color: #e74c3c !important;
+            border: 1px solid rgba(192,57,43,0.3) !important;
+            padding: 5px 14px !important;
+            border-radius: 7px !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            font-family: 'DM Sans', 'Segoe UI', sans-serif !important;
+            text-decoration: none !important;
+            margin-left: 8px !important;
+            transition: all 0.2s !important;
+        }
+        .topbar-user form .btn-logout:hover,
+        .topbar-user .btn-logout:hover {
+            background: rgba(192,57,43,0.25) !important;
+            border-color: rgba(231,76,60,0.5) !important;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <nav class="topbar">
+        <a class="topbar-logo" href="#">Quik<span>Pay</span></a>
+        <span class="topbar-sep">/</span>
+        <span class="topbar-page">Ressources Humaines</span>
+        <div class="topbar-spacer"/>
+        <div class="topbar-nav">
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/dashboard.xhtml">Dashboard</a>
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/employes.xhtml">Employes</a>
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/regles.xhtml">Regles Metier</a>
+        </div>
+        <div class="topbar-user">
+            <div class="avatar">RH</div>
+            <span>Responsable RH</span>
+            <h:form style="margin:0;">
+                <h:commandButton value="Deconnexion"
+                                 action="#{authBean.logout}"
+                                 styleClass="btn-logout"/>
+            </h:form>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+        <ui:insert name="content"/>
+    </div>
+
+    <script type="text/javascript">
+        //<![CDATA[
+        var _dismissTimer = null;
+
+        function autoDismiss() {
+            if (_dismissTimer) { clearTimeout(_dismissTimer); _dismissTimer = null; }
+
+            _dismissTimer = setTimeout(function() {
+                var alerts = document.querySelectorAll('.alert-autodismiss');
+                alerts.forEach(function(el) {
+                    el.style.transition = 'opacity 0.5s';
+                    el.style.opacity = '0';
+                    setTimeout(function() { el.style.display = 'none'; }, 500);
+                });
+                var btn = document.querySelector('[id$="clearMsgBtn"]');
+                if (btn) { btn.click(); }
+                _dismissTimer = null;
+            }, 3000);
+        }
+
+        window.onload = function() {
+            if (typeof faces !== 'undefined' && faces.ajax) {
+                faces.ajax.addOnEvent(function(data) {
+                    if (data.status === 'success') { setTimeout(autoDismiss, 200); }
+                });
+            } else if (typeof jsf !== 'undefined' && jsf.ajax) {
+                jsf.ajax.addOnEvent(function(data) {
+                    if (data.status === 'success') { setTimeout(autoDismiss, 200); }
+                });
+            }
+            autoDismiss();
+        };
+        //]]>
+    </script>
+
+</h:body>
+</html>

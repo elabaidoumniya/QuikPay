@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
+<html  xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
       xmlns:c="jakarta.tags.core">
@@ -292,6 +292,71 @@
             </h:panelGroup>
 
             <!-- Tableau -->
+
+            <!-- Fiche détail employé -->
+            <h:panelGroup id="detailPanel" layout="block">
+                <h:panelGroup rendered="#{employeBean.showDetail and employeBean.employeSelectionne != null}" layout="block">
+                    <div class="form-panel" style="border-color:rgba(201,168,76,0.4);">
+                        <div class="form-panel-title" style="display:flex;justify-content:space-between;align-items:center;">
+                            <span>&#128100; Fiche Employe</span>
+                            <h:commandButton value="Fermer"
+                                             styleClass="btn btn-outline btn-sm"
+                                             action="#{employeBean.fermerDetail}"
+                                             immediate="true">
+                                <f:ajax execute="@this" render="detailPanel formPanel"/>
+                            </h:commandButton>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px;">
+                            <div>
+                                <div class="form-section-label" style="margin-bottom:14px;">Informations personnelles</div>
+                                <table style="width:100%;border-collapse:collapse;">
+                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;width:45%;">Nom complet</td>
+                                        <td style="padding:7px 0;font-weight:600;"><h:outputText value="#{employeBean.employeSelectionne.prenom}"/>&#160;<h:outputText value="#{employeBean.employeSelectionne.nom}"/></td></tr>
+                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Email</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.email}"/></td></tr>
+                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Telephone</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.telephone}"/></td></tr>
+                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">CIN</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.cin}"/></td></tr>
+                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Adresse</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.adresse}"/></td></tr>
+                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Date naissance</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.dateNaissance}"/></td></tr>
+                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Date embauche</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.dateEmbauche}"/></td></tr>
+                                </table>
+                            </div>
+                            <div>
+                                <div class="form-section-label" style="margin-bottom:14px;">Contrat</div>
+                                <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat != null}" layout="block">
+                                    <table style="width:100%;border-collapse:collapse;">
+                                        <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;width:45%;">Poste</td>
+                                            <td style="padding:7px 0;font-weight:600;color:var(--gold-light);"><h:outputText value="#{employeBean.employeSelectionne.contrat.poste}"/></td></tr>
+                                        <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Type</td>
+                                            <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.contrat.typeContrat}"/></td></tr>
+                                        <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Salaire net</td>
+                                            <td style="padding:7px 0;font-weight:700;color:var(--gold);"><h:outputText value="#{employeBean.employeSelectionne.contrat.salaireNet}"/> MAD</td></tr>
+                                        <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Statut</td>
+                                            <td style="padding:7px 0;">
+                                                <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat.statut.name() == 'ACTIF'}"><span class="badge badge-actif">ACTIF</span></h:panelGroup>
+                                                <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat.statut.name() == 'SUSPENDU'}"><span class="badge badge-suspendu">SUSPENDU</span></h:panelGroup>
+                                                <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat.statut.name() == 'EXPIRE'}"><span class="badge badge-expire">EXPIRE</span></h:panelGroup>
+                                            </td></tr>
+                                        <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Debut contrat</td>
+                                            <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.contrat.dateDebut}"/></td></tr>
+                                        <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Fin contrat</td>
+                                            <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.contrat.dateFin}"/></td></tr>
+                                    </table>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat == null}" layout="block">
+                                    <span style="color:var(--white-muted);font-size:0.85rem;">Aucun contrat associe.</span>
+                                </h:panelGroup>
+                            </div>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+
             <div class="table-panel">
                 <div class="table-header">
                     <span class="table-header-title">Liste des employés</span>
@@ -360,6 +425,13 @@
                                     </td>
                                     <td>
                                         <div class="td-actions">
+                                            <!-- VOIR -->
+                                            <h:commandButton value="Voir"
+                                                             styleClass="btn btn-outline btn-sm"
+                                                             action="#{employeBean.voir(emp.id)}">
+                                                <f:ajax execute="@this" render="detailPanel formPanel msgPanel"/>
+                                            </h:commandButton>
+
                                             <!-- MODIFIER -->
                                             <h:commandButton value="Modifier"
                                                              styleClass="btn btn-teal btn-sm"

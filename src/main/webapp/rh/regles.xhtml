@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="layout-rh.xhtml">
+
+    <ui:define name="title">
+        Configuration des Règles Métier - QuikPay
+    </ui:define>
+
+    <ui:define name="content">
+
+        <div class="page-header">
+            <div>
+                <h1>⚙️ Configuration des <span>Règles Métier</span></h1>
+                <p class="page-subtitle">Définissez les limites de retrait pour vos employés</p>
+            </div>
+        </div>
+
+        <h:form id="reglesForm">
+
+            <!-- Bouton caché pour effacer le message après auto-dismiss -->
+            <h:commandButton id="clearMsgBtn"
+                             style="display:none"
+                             action="#{regleBean.clearMessage}">
+                <f:ajax execute="@this" render="msgPanel"/>
+            </h:commandButton>
+
+            <!-- Message feedback -->
+            <h:panelGroup id="msgPanel" layout="block">
+                <h:panelGroup rendered="#{not empty regleBean.message}" layout="block">
+                    <div class="#{regleBean.messageErreur ? 'alert alert-error alert-autodismiss' : 'alert alert-success alert-autodismiss'}">
+                        <h:outputText value="#{regleBean.message}"/>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <!-- Formulaire des règles -->
+            <div class="form-panel">
+                <div class="form-panel-title">Paramètres de retrait</div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label class="form-label">Pourcentage Salaire Max (%)</label>
+                        <h:inputText value="#{regleBean.pourcentageSalaireMax}"
+                                     styleClass="form-input"
+                                     placeholder="ex: 50"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nb retraits max / mois</label>
+                        <h:inputText value="#{regleBean.nbRetraitMaxMois}"
+                                     styleClass="form-input"
+                                     placeholder="ex: 3"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Jour de clôture mensuelle</label>
+                        <h:inputText value="#{regleBean.jourClotureMensuelle}"
+                                     styleClass="form-input"
+                                     placeholder="ex: 25 (entre 1 et 28)"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Plafond montant retrait (MAD)</label>
+                        <h:inputText value="#{regleBean.plafondMontantRetrait}"
+                                     styleClass="form-input"
+                                     placeholder="ex: 5000"/>
+                    </div>
+
+                    <div class="form-actions">
+                        <h:commandButton value="💾 Sauvegarder"
+                                         action="#{regleBean.sauvegarder}"
+                                         styleClass="btn btn-gold">
+                            <f:ajax execute="@form" render="@form"/>
+                        </h:commandButton>
+                        <h:commandButton value="Annuler"
+                                         action="#{regleBean.annuler}"
+                                         styleClass="btn btn-outline"
+                                         immediate="true">
+                            <f:ajax execute="@this" render="@form"/>
+                        </h:commandButton>
+                    </div>
+
+                </div>
+            </div>
+
+        </h:form>
+
+    </ui:define>
+
+</ui:composition>
+</html>
+

@@ -52,6 +52,9 @@ public class EmployeBean implements Serializable {
     private boolean messageErreur = false;
     private boolean modeEdition = false;
     private boolean showForm    = false;
+  // Fiche détail
+    private Employe employeSelectionne = null;
+    private boolean showDetail         = false;
 
     // ── Liste des employés ─────────────────────────────────────────────────────
     public List<Employe> getEmployes() {
@@ -181,6 +184,20 @@ public class EmployeBean implements Serializable {
         return null;
     }
 
+    // ── Voir la fiche détail ────────────────────────────────────────────────
+    public String voir(Long id) {
+        employeSelectionne = employeDAO.findById(id);
+        showDetail = true;
+        showForm   = false;
+        return null;
+    }
+
+    public String fermerDetail() {
+        employeSelectionne = null;
+        showDetail = false;
+        return null;
+    }
+
     // ── Supprimer ─────────────────────────────────────────────────────────────
     public String supprimer(Long id) {
         employeDAO.delete(id);
@@ -248,5 +265,7 @@ public class EmployeBean implements Serializable {
     public String getMessage()                    { return message; }
     public boolean isModeEdition()                { return modeEdition; }
     public boolean isShowForm()                   { return showForm; }
+    public Employe getEmployeSelectionne()        { return employeSelectionne; }
+    public boolean isShowDetail()                 { return showDetail; }
     public boolean isMessageErreur()              { return messageErreur; }
 }

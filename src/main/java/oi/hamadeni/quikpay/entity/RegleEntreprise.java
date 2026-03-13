@@ -1,6 +1,5 @@
 package oi.hamadeni.quikpay.entity;
 
-
 import jakarta.persistence.*;
 import java.io.Serializable;
 
@@ -12,63 +11,64 @@ public class RegleEntreprise implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
-    @Column(name = "pourcentage_salaire_max", nullable = false)
-    private Double pourcentageSalaireMax;      // ex: 50.0 → l'employé peut retirer max 50% de son salaire
-
-    @Column(name = "nb_retrait_max_mois", nullable = false)
-    private Integer nbRetraitMaxMois;          // ex: 3 → max 3 retraits par mois
-
-    @Column(name = "jour_cloture_mensuelle", nullable = false)
-    private Integer jourClotureMensuelle;      // ex: 25 → clôture le 25 de chaque mois
-
-    @Column(name = "plafond_montant_retrait", nullable = false)
-    private Double plafondMontantRetrait;      // ex: 5000.0 → max 5000 DH par retrait
-
-    // ─── Relation OneToOne → Entreprise (côté propriétaire) ──────
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne
     @JoinColumn(name = "entreprise_id", nullable = false, unique = true)
     private Entreprise entreprise;
 
-    // ─── Constructeurs ───────────────────────────────────────────
+    @Column(name = "pourcentage_salaire_max")
+    private Double pourcentageSalaireMax;
+
+    @Column(name = "nb_retrait_max_mois")
+    private Integer nbRetraitMaxMois;
+
+    @Column(name = "jour_cloture_mensuelle")
+    private Integer jourClotureMensuelle;
+
+    @Column(name = "plafond_montant_retrait")
+    private Double plafondMontantRetrait;
+
+    // Constructeurs
     public RegleEntreprise() {}
 
     public RegleEntreprise(Double pourcentageSalaireMax, Integer nbRetraitMaxMois,
                            Integer jourClotureMensuelle, Double plafondMontantRetrait) {
         this.pourcentageSalaireMax = pourcentageSalaireMax;
-        this.nbRetraitMaxMois      = nbRetraitMaxMois;
-        this.jourClotureMensuelle  = jourClotureMensuelle;
+        this.nbRetraitMaxMois = nbRetraitMaxMois;
+        this.jourClotureMensuelle = jourClotureMensuelle;
         this.plafondMontantRetrait = plafondMontantRetrait;
     }
 
-    // ─── Getters & Setters ───────────────────────────────────────
-    public Long getId()                                          { return id; }
+    // Getters et Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public Double getPourcentageSalaireMax()                     { return pourcentageSalaireMax; }
-    public void setPourcentageSalaireMax(Double pourcentage)     { this.pourcentageSalaireMax = pourcentage; }
+    public Entreprise getEntreprise() { return entreprise; }
+    public void setEntreprise(Entreprise entreprise) {
+        this.entreprise = entreprise;
+        if (entreprise != null && entreprise.getRegleEntreprise() != this) {
+            entreprise.setRegleEntreprise(this);
+        }
+    }
 
-    public Integer getNbRetraitMaxMois()                         { return nbRetraitMaxMois; }
-    public void setNbRetraitMaxMois(Integer nb)                  { this.nbRetraitMaxMois = nb; }
+    public Double getPourcentageSalaireMax() { return pourcentageSalaireMax; }
+    public void setPourcentageSalaireMax(Double pourcentageSalaireMax) {
+        this.pourcentageSalaireMax = pourcentageSalaireMax;
+    }
 
-    public Integer getJourClotureMensuelle()                     { return jourClotureMensuelle; }
-    public void setJourClotureMensuelle(Integer jour)            { this.jourClotureMensuelle = jour; }
+    public Integer getNbRetraitMaxMois() { return nbRetraitMaxMois; }
+    public void setNbRetraitMaxMois(Integer nbRetraitMaxMois) {
+        this.nbRetraitMaxMois = nbRetraitMaxMois;
+    }
 
-    public Double getPlafondMontantRetrait()                     { return plafondMontantRetrait; }
-    public void setPlafondMontantRetrait(Double plafond)         { this.plafondMontantRetrait = plafond; }
+    public Integer getJourClotureMensuelle() { return jourClotureMensuelle; }
+    public void setJourClotureMensuelle(Integer jourClotureMensuelle) {
+        this.jourClotureMensuelle = jourClotureMensuelle;
+    }
 
-    public Entreprise getEntreprise()                            { return entreprise; }
-    public void setEntreprise(Entreprise entreprise)             { this.entreprise = entreprise; }
-
-    @Override
-    public String toString() {
-        return "RegleEntreprise{" +
-                "id="                    + id                    +
-                ", pourcentageMax="      + pourcentageSalaireMax +
-                ", nbRetraitMax="        + nbRetraitMaxMois      +
-                ", jourCloture="         + jourClotureMensuelle  +
-                ", plafondRetrait="      + plafondMontantRetrait +
-                '}';
+    public Double getPlafondMontantRetrait() { return plafondMontantRetrait; }
+    public void setPlafondMontantRetrait(Double plafondMontantRetrait) {
+        this.plafondMontantRetrait = plafondMontantRetrait;
     }
 }

@@ -259,7 +259,14 @@ html, body {
     border: 1px solid var(--border);
     color: var(--gold-light);
 }
+.alert-autodismiss {
+    animation: fadeIn .3s ease, fadeOut .5s ease 3s forwards;
+}
 
+@keyframes fadeOut {
+    from { opacity: 1; transform: translateY(0); max-height: 60px; }
+    to   { opacity: 0; transform: translateY(-8px); max-height: 0; padding: 0; margin: 0; }
+}
 /* ── Forms ────────────────────────────────────────────────────────── */
 .form-panel {
     background: var(--black-2);
@@ -517,22 +524,33 @@ tr:hover td { background: rgba(201,168,76,0.04); }
 ::-webkit-scrollbar-thumb { background: var(--black-5); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--gold-dark); }
 
-/* ── Déconnexion rouge ───────────────────────────────────────────── */
+.topbar-user .btn-logout,
+.topbar-user form .btn-logout,
 .btn-logout {
     background: rgba(192,57,43,0.12) !important;
     color: #e74c3c !important;
     border: 1px solid rgba(192,57,43,0.3) !important;
-    padding: 5px 14px;
-    border-radius: 7px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: var(--font-body);
+    padding: 5px 14px !important;
+    border-radius: 7px !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    font-family: var(--font-body) !important;
     text-decoration: none !important;
-    transition: all .2s;
-    margin-left: 8px;
+    transition: all 0.2s !important;
+    margin-left: 8px !important;
+    display: inline-block !important;
+    line-height: normal !important;
+    box-shadow: none !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
 }
+
+.topbar-user .btn-logout:hover,
+.topbar-user form .btn-logout:hover,
 .btn-logout:hover {
     background: rgba(192,57,43,0.25) !important;
     border-color: rgba(231,76,60,0.5) !important;
+    color: #e74c3c !important;
+    transform: translateY(-1px) !important;
 }
