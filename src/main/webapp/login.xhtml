@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<h:head>
+    <title>QuikPay — Connexion</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <h:outputStylesheet library="css" name="quikpay.css"/>
+    <style>
+        /* Animations illustration */
+        @keyframes floatUp   { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-10px)} }
+        @keyframes floatUpB  { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-7px)}  }
+        @keyframes spinCoin  { from{transform:rotateY(0deg)} to{transform:rotateY(360deg)} }
+        @keyframes fadeIn    { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes glowPulse { 0%,100%{opacity:.25} 50%{opacity:.55} }
+        @keyframes dash      { to{stroke-dashoffset:0} }
+        @keyframes countUp   { from{opacity:0} to{opacity:1} }
+        @keyframes ripple    { 0%{r:0;opacity:.6} 100%{r:60;opacity:0} }
+        @keyframes scaleIn   { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+
+        .float-a { animation: floatUp 4s ease-in-out infinite; }
+        .float-b { animation: floatUpB 5s ease-in-out infinite .8s; }
+        .float-c { animation: floatUpB 3.5s ease-in-out infinite 1.5s; }
+
+        .fade1 { animation: fadeIn .8s ease .2s both; }
+        .fade2 { animation: fadeIn .8s ease .5s both; }
+        .fade3 { animation: fadeIn .8s ease .8s both; }
+        .fade4 { animation: fadeIn .8s ease 1.1s both; }
+
+        .glow  { animation: glowPulse 3s ease-in-out infinite; }
+
+        .path-draw {
+            stroke-dasharray: 320;
+            stroke-dashoffset: 320;
+            animation: dash 2s ease .4s forwards;
+        }
+        .ripple-anim {
+            animation: ripple 2.5s ease-out infinite;
+        }
+        .ripple-anim2 {
+            animation: ripple 2.5s ease-out 1.2s infinite;
+        }
+        .scale-in { animation: scaleIn .5s cubic-bezier(.34,1.56,.64,1) 1.2s both; }
+    </style>
+</h:head>
+<h:body>
+    <div class="login-page">
+
+        <!-- Côté gauche — illustration artistique -->
+        <div class="login-left" style="justify-content:center;align-items:center;">
+
+            <div class="login-brand" style="position:absolute;top:40px;left:64px;">
+                Quik<span>Pay</span>
+            </div>
+
+            <svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg"
+                 style="width:100%;max-width:420px;overflow:visible;">
+
+                <!-- ── Halo de fond ── -->
+                <defs>
+                    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%"   stop-color="#c9a84c" stop-opacity=".18"/>
+                        <stop offset="100%" stop-color="#c9a84c" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="coinGrad" cx="50%" cy="30%" r="70%">
+                        <stop offset="0%"   stop-color="#f5e9c8"/>
+                        <stop offset="40%"  stop-color="#e8c97a"/>
+                        <stop offset="100%" stop-color="#9a7a2e"/>
+                    </radialGradient>
+                    <radialGradient id="coinSide" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%"   stop-color="#c9a84c"/>
+                        <stop offset="100%" stop-color="#6b5320"/>
+                    </radialGradient>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="6" result="blur"/>
+                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Halo arrière-plan -->
+                <ellipse cx="200" cy="210" rx="170" ry="160" fill="url(#halo)" class="glow"/>
+
+                <!-- ── Arche de progression (salaire du mois) ── -->
+                <g class="fade2">
+                    <!-- Arc gris fond -->
+                    <path d="M 80,260 A 120,120 0 0,1 320,260"
+                          fill="none" stroke="#222" stroke-width="18" stroke-linecap="round"/>
+                    <!-- Arc or rempli (67% du mois) -->
+                    <path d="M 80,260 A 120,120 0 0,1 308,205"
+                          fill="none" stroke="url(#coinGrad)" stroke-width="18"
+                          stroke-linecap="round" class="path-draw"/>
+                    <!-- Texte centre -->
+                    <text x="200" y="235" text-anchor="middle"
+                          font-family="Georgia,serif" font-size="38" font-weight="700"
+                          fill="#e8c97a">67%</text>
+                    <text x="200" y="258" text-anchor="middle"
+                          font-family="sans-serif" font-size="11" fill="#888">du mois travaillé</text>
+
+                    <!-- Point de fin arc -->
+                    <circle cx="308" cy="205" r="10" fill="#c9a84c" filter="url(#glow)"/>
+                    <circle cx="308" cy="205" r="10" fill="#c9a84c" class="ripple-anim" opacity="0"/>
+                </g>
+
+                <!-- ── Grosse pièce principale (flottante) ── -->
+                <g class="float-a fade1" style="transform-origin:200px 130px;">
+                    <!-- Ombre -->
+                    <ellipse cx="200" cy="165" rx="52" ry="10" fill="#000" opacity=".35"/>
+                    <!-- Corps pièce côté (effet 3D) -->
+                    <ellipse cx="200" cy="110" rx="52" ry="14" fill="#7a5c1e"/>
+                    <!-- Face pièce -->
+                    <ellipse cx="200" cy="100" rx="52" ry="52" fill="url(#coinGrad)"/>
+                    <!-- Bord intérieur -->
+                    <ellipse cx="200" cy="100" rx="43" ry="43" fill="none"
+                             stroke="#9a7a2e" stroke-width="2" opacity=".6"/>
+                    <!-- Symbole MAD / monnaie -->
+                    <text x="200" y="92" text-anchor="middle"
+                          font-family="Georgia,serif" font-size="28" font-weight="700"
+                          fill="#6b4e15">MAD</text>
+                    <text x="200" y="115" text-anchor="middle"
+                          font-family="Georgia,serif" font-size="13"
+                          fill="#9a7a2e">●●●</text>
+                    <!-- Reflet -->
+                    <ellipse cx="185" cy="80" rx="16" ry="8"
+                             fill="#fff" opacity=".12" transform="rotate(-30,185,80)"/>
+                </g>
+
+                <!-- ── Petites pièces flottantes ── -->
+                <!-- Pièce droite -->
+                <g class="float-b fade2" style="transform-origin:310px 155px;">
+                    <ellipse cx="310" cy="168" rx="28" ry="7" fill="#000" opacity=".3"/>
+                    <ellipse cx="310" cy="162" rx="28" ry="7" fill="#7a5c1e"/>
+                    <ellipse cx="310" cy="155" rx="28" ry="28" fill="url(#coinGrad)"/>
+                    <ellipse cx="310" cy="155" rx="22" ry="22" fill="none"
+                             stroke="#9a7a2e" stroke-width="1.5" opacity=".5"/>
+                    <text x="310" y="160" text-anchor="middle"
+                          font-family="Georgia,serif" font-size="14" font-weight="700"
+                          fill="#6b4e15">$</text>
+                    <ellipse cx="303" cy="146" rx="8" ry="4" fill="#fff" opacity=".1" transform="rotate(-30,303,146)"/>
+                </g>
+
+                <!-- Pièce gauche -->
+                <g class="float-c fade3" style="transform-origin:92px 170px;">
+                    <ellipse cx="92" cy="183" rx="24" ry="6" fill="#000" opacity=".3"/>
+                    <ellipse cx="92" cy="178" rx="24" ry="6" fill="#7a5c1e"/>
+                    <ellipse cx="92" cy="170" rx="24" ry="24" fill="url(#coinGrad)"/>
+                    <ellipse cx="92" cy="170" rx="19" ry="19" fill="none"
+                             stroke="#9a7a2e" stroke-width="1.5" opacity=".5"/>
+                    <text x="92" y="175" text-anchor="middle"
+                          font-family="Georgia,serif" font-size="13" font-weight="700"
+                          fill="#6b4e15">€</text>
+                    <ellipse cx="86" cy="162" rx="7" ry="3.5" fill="#fff" opacity=".1" transform="rotate(-30,86,162)"/>
+                </g>
+
+                <!-- ── Billets stylisés ── -->
+                <g class="fade2">
+                    <!-- Billet arrière -->
+                    <rect x="105" y="290" width="190" height="95" rx="10"
+                          fill="#1a1a1a" stroke="rgba(201,168,76,0.3)" stroke-width="1"
+                          transform="rotate(-4,200,337)"/>
+                    <rect x="113" y="298" width="174" height="79" rx="7"
+                          fill="#111" stroke="rgba(201,168,76,0.15)" stroke-width="1"
+                          transform="rotate(-4,200,337)"/>
+                    <!-- Bandes décoratives billet arrière -->
+                    <line x1="138" y1="315" x2="258" y2="315" stroke="#c9a84c" stroke-width="0.8"
+                          opacity=".2" transform="rotate(-4,200,337)"/>
+                    <line x1="138" y1="335" x2="258" y2="335" stroke="#c9a84c" stroke-width="0.8"
+                          opacity=".2" transform="rotate(-4,200,337)"/>
+                    <text x="152" y="327" font-family="Georgia,serif" font-size="11"
+                          fill="#c9a84c" opacity=".4" transform="rotate(-4,200,337)">QuikPay</text>
+                    <text x="228" y="350" font-family="sans-serif" font-size="9"
+                          fill="#888" transform="rotate(-4,200,337)">500 MAD</text>
+                </g>
+
+                <g class="fade3">
+                    <!-- Billet avant -->
+                    <rect x="100" y="296" width="200" height="100" rx="10"
+                          fill="#1e1a08" stroke="rgba(201,168,76,0.5)" stroke-width="1.5"
+                          transform="rotate(3,200,346)"/>
+                    <rect x="110" y="305" width="180" height="82" rx="7"
+                          fill="#161200" stroke="rgba(201,168,76,0.2)" stroke-width="1"
+                          transform="rotate(3,200,346)"/>
+                    <!-- Motif sécurité billet -->
+                    <line x1="130" y1="322" x2="270" y2="322" stroke="#c9a84c" stroke-width="1"
+                          opacity=".3" transform="rotate(3,200,346)"/>
+                    <line x1="130" y1="344" x2="270" y2="344" stroke="#c9a84c" stroke-width="0.8"
+                          opacity=".2" transform="rotate(3,200,346)"/>
+                    <line x1="130" y1="360" x2="270" y2="360" stroke="#c9a84c" stroke-width="0.5"
+                          opacity=".15" transform="rotate(3,200,346)"/>
+                    <!-- Valeur -->
+                    <text x="145" y="338" font-family="Georgia,serif" font-size="18"
+                          font-weight="700" fill="#c9a84c" transform="rotate(3,200,346)">1000</text>
+                    <text x="145" y="352" font-family="sans-serif" font-size="8"
+                          fill="#888" transform="rotate(3,200,346)">DIRHAMS MAROCAINS</text>
+                    <!-- Logo petit -->
+                    <text x="230" y="338" font-family="Georgia,serif" font-size="10"
+                          font-weight="700" fill="#c9a84c" opacity=".6" transform="rotate(3,200,346)">Q</text>
+                    <!-- Cercle déco -->
+                    <circle cx="256" cy="346" r="16" fill="none"
+                            stroke="rgba(201,168,76,0.3)" stroke-width="1"
+                            transform="rotate(3,200,346)"/>
+                    <circle cx="256" cy="346" r="10" fill="rgba(201,168,76,0.08)"
+                            transform="rotate(3,200,346)"/>
+                </g>
+
+                <!-- ── Badge "Disponible maintenant" ── -->
+                <g class="scale-in" style="transform-origin:200px 405px;">
+                    <rect x="120" y="392" width="160" height="32" rx="16"
+                          fill="#0e3a2e" stroke="rgba(26,188,156,0.5)" stroke-width="1.5"/>
+                    <circle cx="142" cy="408" r="5" fill="#1abc9c"/>
+                    <circle cx="142" cy="408" r="5" fill="#1abc9c" class="ripple-anim2" opacity="0"/>
+                    <text x="154" y="413" font-family="sans-serif" font-size="11"
+                          font-weight="700" fill="#1abc9c">Disponible maintenant</text>
+                </g>
+
+                <!-- ── Étincelles / particules d'argent ── -->
+                <g class="fade4" opacity=".7">
+                    <circle cx="155" cy="55"  r="2.5" fill="#e8c97a" class="float-a"/>
+                    <circle cx="248" cy="48"  r="2"   fill="#c9a84c" class="float-b"/>
+                    <circle cx="340" cy="100" r="2"   fill="#e8c97a" class="float-c"/>
+                    <circle cx="62"  cy="110" r="1.5" fill="#c9a84c" class="float-b"/>
+                    <circle cx="338" cy="240" r="2"   fill="#e8c97a" class="float-a"/>
+                    <circle cx="58"  cy="250" r="1.5" fill="#c9a84c" class="float-c"/>
+                </g>
+
+            </svg>
+
+            <!-- Tagline sous l'illustration -->
+            <p style="color:var(--white-muted);font-size:0.82rem;text-align:center;
+                  margin-top:8px;letter-spacing:0.5px;opacity:0.65;position:relative;z-index:1;">
+                Votre salaire, quand vous en avez besoin.
+            </p>
+
+        </div>
+
+        <!-- Côté droit — formulaire connexion -->
+        <div class="login-right">
+            <div class="login-form-title">Connexion</div>
+            <div class="login-form-sub">
+                Accédez à votre espace QuikPay
+            </div>
+
+            <h:form id="loginForm" styleClass="login-form">
+
+                <h:panelGroup rendered="#{not empty authBean.erreur}">
+                    <div class="alert alert-error">
+                        ⚠ <h:outputText value="#{authBean.erreur}"/>
+                    </div>
+                </h:panelGroup>
+
+                <div class="form-group">
+                    <label class="form-label">Adresse email</label>
+                    <h:inputText id="email"
+                                 value="#{authBean.email}"
+                                 styleClass="form-input"
+                                 placeholder="vous@exemple.ma"
+                                 required="true"/>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <h:inputSecret id="password"
+                                   value="#{authBean.password}"
+                                   styleClass="form-input"
+                                   placeholder="••••••••"
+                                   required="true"/>
+                </div>
+
+                <h:commandButton value="Se connecter"
+                                 styleClass="btn-login"
+                                 action="#{authBean.login}"/>
+
+            </h:form>
+        </div>
+
+    </div>
+</h:body>
+</html>

@@ -6,38 +6,27 @@
              version="3.0">
 
     <persistence-unit name="QuikPayPU" transaction-type="JTA">
-
-        <description>Persistence Unit pour QuikPay - WildFly + MySQL</description>
-
-        <!-- Fournisseur JPA géré par WildFly (Hibernate est embarqué) -->
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
-
-        <!-- Datasource JNDI configurée dans WildFly il faut avoir même nom dans config de wildfly-->
         <jta-data-source>java:/jdbc/QuikPayDS</jta-data-source>
 
-        <!-- Vos classes entités (ajoutez-les ici) -->
-        <!-- <class>oi.hamadeni.model.User</class> -->
+        <class>oi.hamadeni.quikpay.entity.Utilisateur</class>
+        <class>oi.hamadeni.quikpay.entity.Employe</class>
+        <class>oi.hamadeni.quikpay.entity.RH</class>
+        <class>oi.hamadeni.quikpay.entity.Entreprise</class>
+        <class>oi.hamadeni.quikpay.entity.Contrat</class>
+        <class>oi.hamadeni.quikpay.entity.CompteBancaire</class>
+        <class>oi.hamadeni.quikpay.entity.RegleEntreprise</class>
+        <class>oi.hamadeni.quikpay.entity.Transaction</class>
 
         <properties>
-            <!-- Dialecte MySQL pour Hibernate 6 -->
-            <property name="hibernate.dialect"
-                      value="org.hibernate.dialect.MySQLDialect"/>
-
-            <!-- DDL : update en dev, validate en prod -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
             <property name="hibernate.hbm2ddl.auto" value="update"/>
-
-            <!-- Afficher les requêtes SQL dans les logs -->
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
-
-            <!-- Timezone UTC recommandé avec MySQL -->
             <property name="hibernate.jdbc.time_zone" value="UTC"/>
-
-            <!-- Compatibilité Jakarta EE 10 / Hibernate 6 -->
             <property name="hibernate.transaction.jta.platform"
                       value="org.hibernate.engine.transaction.jta.platform.internal.JBossAppServerJtaPlatform"/>
+            <property name="hibernate.connection.datasource" value="java:/jdbc/QuikPayDS"/>
         </properties>
-
     </persistence-unit>
-
 </persistence>

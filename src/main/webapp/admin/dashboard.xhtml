@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<h:head>
+    <title>QuikPay — Dashboard Admin</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <h:outputStylesheet library="css" name="quikpay.css"/>
+</h:head>
+<h:body>
+
+    <nav class="topbar">
+        <a class="topbar-logo" href="#">Quik<span>Pay</span></a>
+        <span class="topbar-sep">/</span>
+        <span class="topbar-page">Administration</span>
+        <div class="topbar-spacer"/>
+        <div class="topbar-nav">
+            <a href="/QuikPay-1.0-SNAPSHOT/admin/dashboard.xhtml" class="active">Dashboard</a>
+            <a href="#">Entreprises</a>
+            <a href="#">Utilisateurs</a>
+            <a href="#">Paramètres</a>
+        </div>
+        <div class="topbar-user">
+            <div class="avatar">AD</div>
+            <span>Administrateur</span>
+            <h:form>
+
+                <h:form style="margin:0;">
+                    <h:commandButton value="Déconnexion"
+                                     action="#{authBean.logout}"
+                                     styleClass="btn-logout"
+                                     style="background:rgba(192,57,43,0.15);color:#e74c3c;border:1px solid rgba(192,57,43,0.35);padding:5px 14px;border-radius:7px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit;margin-left:8px;transition:all .2s;"/>
+                </h:form>
+            </h:form>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+
+        <div class="page-header">
+            <div>
+                <h1>Dashboard <span>Admin</span></h1>
+                <p class="page-subtitle">Vue d'ensemble de la plateforme QuikPay</p>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Entreprises actives</div>
+                <div class="stat-value gold">12</div>
+                <div class="stat-icon">🏢</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total employés</div>
+                <div class="stat-value">348</div>
+                <div class="stat-icon">👥</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Transactions ce mois</div>
+                <div class="stat-value teal">1 204</div>
+                <div class="stat-icon">💳</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Volume retraits (MAD)</div>
+                <div class="stat-value gold">2.4M</div>
+                <div class="stat-icon">💰</div>
+            </div>
+        </div>
+
+        <!-- Grid principal -->
+        <div class="dash-grid">
+
+            <!-- Activité récente -->
+            <div class="card card-gold">
+                <div class="card-title">📋 Activité récente</div>
+                <table style="margin-top:0">
+                    <thead>
+                    <tr>
+                        <th>Entreprise</th>
+                        <th>Action</th>
+                        <th>Date</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td class="td-name">TechMaroc SA</td>
+                        <td><span class="badge badge-actif">Actif</span></td>
+                        <td class="td-muted">13 Mar 2026</td>
+                    </tr>
+                    <tr>
+                        <td class="td-name">LogiCom</td>
+                        <td><span class="badge badge-gold">Nouveau</span></td>
+                        <td class="td-muted">12 Mar 2026</td>
+                    </tr>
+                    <tr>
+                        <td class="td-name">AlphaRH</td>
+                        <td><span class="badge badge-suspendu">Suspendu</span></td>
+                        <td class="td-muted">10 Mar 2026</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Accès rapides -->
+            <div class="card">
+                <div class="card-title">⚡ Accès rapides</div>
+                <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+                    <a href="#" class="btn btn-gold" style="justify-content:center;">+ Nouvelle entreprise</a>
+                    <a href="#" class="btn btn-teal" style="justify-content:center;">👥 Gérer les utilisateurs</a>
+                    <a href="#" class="btn btn-outline" style="justify-content:center;">⚙ Paramètres globaux</a>
+                    <a href="#" class="btn btn-outline" style="justify-content:center;">📊 Rapports</a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</h:body>
+</html>

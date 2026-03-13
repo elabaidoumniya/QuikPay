@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core">
+<h:head>
+    <title>QuikPay — Gestion des Employés</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <h:outputStylesheet library="css" name="quikpay.css"/>
+    <style>
+        /* Modal de confirmation suppression */
+        .confirm-overlay {
+            display: none;
+            position: fixed; inset: 0; z-index: 999;
+            background: rgba(0,0,0,0.7);
+            align-items: center; justify-content: center;
+        }
+        .confirm-overlay.active { display: flex; }
+        .confirm-box {
+            background: var(--black-2);
+            border: 1px solid rgba(192,57,43,0.4);
+            border-radius: 14px;
+            padding: 32px 36px;
+            max-width: 420px; width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            animation: popIn .2s ease;
+        }
+        @keyframes popIn { from { transform: scale(.92); opacity:0; } to { transform: scale(1); opacity:1; } }
+
+        /* Auto-dismiss message */
+        .alert-autodismiss {
+            animation: fadeIn .3s ease, fadeOut .5s ease 3s forwards;
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); max-height: 60px; }
+            to   { opacity: 0; transform: translateY(-8px); max-height: 0; padding: 0; margin: 0; }
+        }
+        .confirm-icon {
+            width: 52px; height: 52px; border-radius: 50%;
+            background: rgba(192,57,43,0.15);
+            border: 1px solid rgba(192,57,43,0.3);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 1.4rem;
+        }
+        .confirm-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem; font-weight: 600;
+            color: var(--white); margin-bottom: 8px;
+        }
+        .confirm-name {
+            color: var(--red-light);
+            font-weight: 700;
+        }
+        .confirm-msg {
+            color: var(--white-muted); font-size: 0.85rem;
+            margin-bottom: 28px; line-height: 1.6;
+        }
+        .confirm-actions { display: flex; gap: 12px; justify-content: center; }
+        .btn-confirm-delete {
+            background: var(--red);
+            color: #fff;
+            border: none; padding: 10px 28px;
+            border-radius: 8px; font-size: 0.9rem; font-weight: 700;
+            cursor: pointer; font-family: var(--font-body);
+            transition: background .2s;
+        }
+        .btn-confirm-delete:hover { background: var(--red-light); }
+        .btn-confirm-cancel {
+            background: transparent;
+            color: var(--white-muted);
+            border: 1px solid var(--border-2);
+            padding: 10px 28px;
+            border-radius: 8px; font-size: 0.9rem;
+            cursor: pointer; font-family: var(--font-body);
+            transition: all .2s;
+        }
+        .btn-confirm-cancel:hover { color: var(--white); border-color: var(--border); }
+
+        /* Déconnexion rouge */
+        .btn-logout {
+            background: rgba(192,57,43,0.12);
+            color: var(--red-light) !important;
+            border: 1px solid rgba(192,57,43,0.3);
+            padding: 5px 14px; border-radius: 7px;
+            font-size: 0.82rem; font-weight: 600;
+            cursor: pointer; font-family: var(--font-body);
+            text-decoration: none !important;
+            transition: all .2s; margin-left: 8px;
+        }
+        .btn-logout:hover { background: rgba(192,57,43,0.25); border-color: rgba(231,76,60,0.5); }
+    </style>
+</h:head>
+<h:body>
+
+    <!-- Modal confirmation suppression (HTML pur, pas JSF popup) -->
+    <div id="confirmOverlay" class="confirm-overlay">
+        <div class="confirm-box">
+            <div class="confirm-icon">🗑</div>
+            <div class="confirm-title">
+                Supprimer <span id="confirmName" class="confirm-name"></span> ?
+            </div>
+            <p class="confirm-msg">
+                Cette action est irréversible.<br/>
+                L'employé et son contrat seront définitivement supprimés.
+            </p>
+            <div class="confirm-actions">
+                <button class="btn-confirm-cancel" onclick="closeConfirm()">Annuler</button>
+                <button class="btn-confirm-delete" id="confirmDeleteBtn">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Topbar -->
+    <nav class="topbar">
+        <a class="topbar-logo" href="#">Quik<span>Pay</span></a>
+        <span class="topbar-sep">/</span>
+        <span class="topbar-page">RH</span>
+        <span class="topbar-sep">/</span>
+        <span class="topbar-page">Employés</span>
+        <div class="topbar-spacer"/>
+        <div class="topbar-nav">
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/dashboard.xhtml">Dashboard</a>
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/employes.xhtml" class="active">Employés</a>
+            <a href="#">Contrats</a>
+        </div>
+        <div class="topbar-user">
+            <div class="avatar">RH</div>
+            <span>Responsable RH</span>
+            <h:form style="margin:0;padding:0;">
+                <h:commandButton value="Déconnexion"
+                                 action="#{authBean.logout}"
+                                 styleClass="btn-logout"/>
+            </h:form>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+
+        <div class="page-header">
+            <div>
+                <h1>Gestion des <span>Employés</span></h1>
+                <p class="page-subtitle">Créer, modifier et gérer les employés et leurs contrats</p>
+            </div>
+        </div>
+
+        <!-- UN SEUL h:form -->
+        <h:form id="mainForm">
+
+            <!-- Bouton caché pour effacer le message après auto-dismiss -->
+            <h:commandButton id="clearMsgBtn"
+                             style="display:none"
+                             action="#{employeBean.clearMessage}">
+                <f:ajax execute="@this" render="msgPanel"/>
+            </h:commandButton>
+
+            <!-- Message feedback -->
+            <h:panelGroup id="msgPanel" layout="block">
+                <h:panelGroup rendered="#{not empty employeBean.message}" layout="block">
+                    <h:panelGroup rendered="#{!employeBean.messageErreur}" layout="block">
+                        <div class="alert alert-success alert-autodismiss">
+                            ✓ <h:outputText value="#{employeBean.message}"/>
+                        </div>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{employeBean.messageErreur}" layout="block">
+                        <div class="alert alert-error alert-autodismiss">
+                            ⚠ <h:outputText value="#{employeBean.message}"/>
+                        </div>
+                    </h:panelGroup>
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <!-- Bouton Nouvel Employé -->
+            <h:panelGroup rendered="#{!employeBean.showForm}" layout="block"
+                          style="margin-bottom:24px;">
+                <h:commandButton value="+ Nouvel employé"
+                                 styleClass="btn btn-gold"
+                                 action="#{employeBean.nouveauFormulaire}">
+                    <f:ajax execute="@this" render="formPanel msgPanel"/>
+                </h:commandButton>
+            </h:panelGroup>
+
+            <!-- Formulaire -->
+            <h:panelGroup id="formPanel" layout="block">
+                <h:panelGroup rendered="#{employeBean.showForm}" layout="block">
+                    <div class="form-panel">
+                        <div class="form-panel-title">
+                            #{employeBean.modeEdition ? '✏ Modifier l\'employé' : '＋ Nouvel employé'}
+                        </div>
+                        <div class="form-grid">
+
+                            <div class="form-section-label">Informations personnelles</div>
+
+                            <div class="form-group">
+                                <label class="form-label">Prénom *</label>
+                                <h:inputText value="#{employeBean.prenom}" styleClass="form-input" required="true"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Nom *</label>
+                                <h:inputText value="#{employeBean.nom}" styleClass="form-input" required="true"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email *</label>
+                                <h:inputText value="#{employeBean.email}" styleClass="form-input" required="true"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Téléphone</label>
+                                <h:inputText value="#{employeBean.telephone}" styleClass="form-input"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">CIN</label>
+                                <h:inputText value="#{employeBean.cin}" styleClass="form-input"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Adresse</label>
+                                <h:inputText value="#{employeBean.adresse}" styleClass="form-input"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date de naissance</label>
+                                <h:inputText value="#{employeBean.dateNaissance}" styleClass="form-input" type="date"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date d'embauche</label>
+                                <h:inputText value="#{employeBean.dateEmbauche}" styleClass="form-input" type="date"/>
+                            </div>
+
+                            <h:panelGroup rendered="#{!employeBean.modeEdition}"
+                                          styleClass="form-section-label" layout="block"
+                                          style="grid-column:1/-1">Accès</h:panelGroup>
+                            <h:panelGroup rendered="#{!employeBean.modeEdition}"
+                                          styleClass="form-group" layout="block">
+                                <label class="form-label">Mot de passe *</label>
+                                <h:inputSecret value="#{employeBean.password}" styleClass="form-input" required="true"/>
+                            </h:panelGroup>
+
+                            <hr class="form-divider"/>
+                            <div class="form-section-label">Contrat</div>
+
+                            <div class="form-group">
+                                <label class="form-label">Type de contrat</label>
+                                <h:selectOneMenu value="#{employeBean.typeContrat}" styleClass="form-select">
+                                    <f:selectItem itemValue="CDI"    itemLabel="CDI"/>
+                                    <f:selectItem itemValue="CDD"    itemLabel="CDD"/>
+                                    <f:selectItem itemValue="ANAPEC" itemLabel="ANAPEC"/>
+                                    <f:selectItem itemValue="Stage"  itemLabel="Stage"/>
+                                </h:selectOneMenu>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Poste</label>
+                                <h:inputText value="#{employeBean.poste}" styleClass="form-input"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Salaire net (MAD)</label>
+                                <h:inputText value="#{employeBean.salaireNet}" styleClass="form-input"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Statut contrat</label>
+                                <h:selectOneMenu value="#{employeBean.statutContrat}" styleClass="form-select">
+                                    <f:selectItems value="#{employeBean.statutsContrat}"/>
+                                </h:selectOneMenu>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date début contrat</label>
+                                <h:inputText value="#{employeBean.dateDebutContrat}" styleClass="form-input" type="date"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date fin contrat</label>
+                                <h:inputText value="#{employeBean.dateFinContrat}" styleClass="form-input" type="date"/>
+                            </div>
+
+                            <div class="form-actions">
+                                <h:commandButton
+                                        value="#{employeBean.modeEdition ? 'Enregistrer les modifications' : 'Créer l\'employé'}"
+                                        styleClass="btn btn-gold"
+                                        action="#{employeBean.sauvegarder}">
+                                    <f:ajax execute="@form" render="formPanel tablePanel msgPanel"/>
+                                </h:commandButton>
+                                <h:commandButton value="Annuler"
+                                                 styleClass="btn btn-outline"
+                                                 action="#{employeBean.annuler}"
+                                                 immediate="true">
+                                    <f:ajax execute="@this" render="formPanel tablePanel msgPanel"/>
+                                </h:commandButton>
+                            </div>
+
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <!-- Tableau -->
+            <div class="table-panel">
+                <div class="table-header">
+                    <span class="table-header-title">Liste des employés</span>
+                    <h:panelGroup rendered="#{not empty employeBean.employes}">
+                        <span class="table-header-count">
+                            <h:outputText value="#{employeBean.employes.size()}"/> employés
+                        </span>
+                    </h:panelGroup>
+                </div>
+
+                <h:panelGroup id="tablePanel" layout="block">
+                    <h:panelGroup rendered="#{empty employeBean.employes}" layout="block">
+                        <div class="empty-state">
+                            Aucun employé enregistré.<br/>
+                            <small style="color:var(--white-muted);">Cliquez sur "+ Nouvel employé" pour commencer.</small>
+                        </div>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{not empty employeBean.employes}" layout="block">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Employé</th>
+                                <th>Contact</th>
+                                <th>Poste</th>
+                                <th>Salaire net</th>
+                                <th>Contrat</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <c:forEach items="#{employeBean.employes}" var="emp">
+                                <tr>
+                                    <td>
+                                        <span class="td-name">#{emp.prenom} #{emp.nom}</span><br/>
+                                        <span class="td-muted">#{emp.cin}</span>
+                                    </td>
+                                    <td>
+                                        <span>#{emp.email}</span><br/>
+                                        <span class="td-muted">#{emp.telephone}</span>
+                                    </td>
+                                    <td>#{emp.contrat != null ? emp.contrat.poste : '—'}</td>
+                                    <td>
+                                            <span style="color:var(--gold-light);font-weight:600;">
+                                                #{emp.contrat != null ? emp.contrat.salaireNet : '—'}
+                                            </span>
+                                        <span class="td-muted"> MAD</span>
+                                    </td>
+                                    <td>#{emp.contrat != null ? emp.contrat.typeContrat : '—'}</td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="#{emp.contrat != null and emp.contrat.statut.name() == 'ACTIF'}">
+                                                <span class="badge badge-actif">ACTIF</span>
+                                            </c:when>
+                                            <c:when test="#{emp.contrat != null and emp.contrat.statut.name() == 'SUSPENDU'}">
+                                                <span class="badge badge-suspendu">SUSPENDU</span>
+                                            </c:when>
+                                            <c:when test="#{emp.contrat != null}">
+                                                <span class="badge badge-expire">#{emp.contrat.statut}</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="td-muted">—</span>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <div class="td-actions">
+                                            <!-- MODIFIER -->
+                                            <h:commandButton value="Modifier"
+                                                             styleClass="btn btn-teal btn-sm"
+                                                             action="#{employeBean.editer(emp.id)}">
+                                                <f:ajax execute="@this" render="formPanel tablePanel msgPanel"/>
+                                            </h:commandButton>
+
+                                            <!-- SUSPENDRE -->
+                                            <h:commandButton value="Suspendre"
+                                                             styleClass="btn btn-amber btn-sm"
+                                                             action="#{employeBean.suspendre(emp.id)}"
+                                                             rendered="#{emp.contrat != null and emp.contrat.statut.name() != 'SUSPENDU'}">
+                                                <f:ajax execute="@this" render="tablePanel msgPanel"/>
+                                            </h:commandButton>
+
+                                            <!-- SUPPRIMER — déclenche la modal JS, pas un confirm() navigateur -->
+                                            <button type="button"
+                                                    class="btn btn-red btn-sm"
+                                                    onclick="openConfirm('#{emp.prenom} #{emp.nom}', 'mainForm:del_#{emp.id}')">
+                                                Supprimer
+                                            </button>
+                                            <!-- Bouton hidden réel JSF -->
+                                            <h:commandButton id="del_#{emp.id}"
+                                                             style="display:none"
+                                                             action="#{employeBean.supprimer(emp.id)}">
+                                                <f:ajax execute="@this" render="tablePanel msgPanel"/>
+                                            </h:commandButton>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                            </tbody>
+                        </table>
+                    </h:panelGroup>
+                </h:panelGroup>
+            </div>
+
+        </h:form>
+    </div>
+
+    <!-- Script modal confirmation -->
+    <script type="text/javascript">
+        var _pendingDeleteId = null;
+        var _msgTimer = null;
+
+        /* ── Auto-dismiss message après chaque réponse Ajax ── */
+        if (typeof jsf !== 'undefined') {
+            jsf.ajax.addOnEvent(function(data) {
+                if (data.status === 'success') {
+                    startMsgTimer();
+                }
+            });
+        }
+
+        function startMsgTimer() {
+            // Relancer l'animation CSS en retirant/ajoutant la classe
+            var alerts = document.querySelectorAll('.alert-autodismiss');
+            alerts.forEach(function(el) {
+                el.style.animation = 'none';
+                el.offsetHeight; // reflow
+                el.style.animation = '';
+            });
+
+            // Effacer via un clic sur un bouton hidden après 3.5s
+            if (_msgTimer) clearTimeout(_msgTimer);
+            _msgTimer = setTimeout(function() {
+                var btn = document.getElementById('mainForm:clearMsgBtn');
+                if (btn) btn.click();
+            }, 3500);
+        }
+
+        // Lancer aussi au chargement si un message est déjà présent
+        window.addEventListener('load', function() {
+            var alerts = document.querySelectorAll('.alert-autodismiss');
+            if (alerts.length > 0) startMsgTimer();
+        });
+
+        /* ── Modal confirmation suppression ── */
+
+        function openConfirm(name, btnId) {
+            document.getElementById('confirmName').textContent = name;
+            _pendingDeleteId = btnId;
+            document.getElementById('confirmOverlay').classList.add('active');
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirmOverlay').classList.remove('active');
+            _pendingDeleteId = null;
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            if (_pendingDeleteId) {
+                var btn = document.getElementById(_pendingDeleteId);
+                if (btn) btn.click();
+            }
+            closeConfirm();
+        });
+
+        // Fermer en cliquant hors de la box
+        document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeConfirm();
+        });
+    </script>
+
+</h:body>
+</html>
