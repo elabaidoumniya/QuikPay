@@ -2,121 +2,112 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
-      xmlns:f="jakarta.faces.core">
-<h:head>
-    <title>QuikPay — Dashboard Admin</title>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <h:outputStylesheet library="css" name="quikpay.css"/>
-</h:head>
-<h:body>
+      xmlns:c="jakarta.tags.core"
+      xmlns:ui="jakarta.faces.facelets">
 
-    <nav class="topbar">
-        <a class="topbar-logo" href="#">Quik<span>Pay</span></a>
-        <span class="topbar-sep">/</span>
-        <span class="topbar-page">Administration</span>
-        <div class="topbar-spacer"/>
-        <div class="topbar-nav">
-            <a href="/QuikPay-1.0-SNAPSHOT/admin/dashboard.xhtml" class="active">Dashboard</a>
-            <a href="#">Entreprises</a>
-            <a href="#">Utilisateurs</a>
-            <a href="#">Paramètres</a>
-        </div>
-        <div class="topbar-user">
-            <div class="avatar">AD</div>
-            <span>Administrateur</span>
-            <h:form>
+<ui:composition template="layout-admin.xhtml">
 
-                <h:form style="margin:0;">
-                    <h:commandButton value="Déconnexion"
-                                     action="#{authBean.logout}"
-                                     styleClass="btn-logout"
-                                     style="background:rgba(192,57,43,0.15);color:#e74c3c;border:1px solid rgba(192,57,43,0.35);padding:5px 14px;border-radius:7px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit;margin-left:8px;transition:all .2s;"/>
-                </h:form>
-            </h:form>
-        </div>
-    </nav>
+    <ui:define name="title">Dashboard Admin - QuikPay</ui:define>
 
-    <div class="page-wrap">
+    <ui:define name="content">
 
         <div class="page-header">
             <div>
-                <h1>Dashboard <span>Admin</span></h1>
+                <h1>Dashboard <span>Administration</span></h1>
                 <p class="page-subtitle">Vue d'ensemble de la plateforme QuikPay</p>
             </div>
         </div>
 
-        <!-- Stats -->
+        <!-- KPIs -->
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-label">Entreprises actives</div>
-                <div class="stat-value gold">12</div>
-                <div class="stat-icon">🏢</div>
+                <div class="stat-label">Entreprises enregistrees</div>
+                <div class="stat-value gold"><h:outputText value="#{adminBean.nbEntreprises}"/></div>
+                <div class="stat-icon">&#127970;</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">Total employés</div>
-                <div class="stat-value">348</div>
-                <div class="stat-icon">👥</div>
+                <div class="stat-label">Total employes</div>
+                <div class="stat-value"><h:outputText value="#{adminBean.nbEmployes}"/></div>
+                <div class="stat-icon">&#128101;</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Transactions ce mois</div>
-                <div class="stat-value teal">1 204</div>
-                <div class="stat-icon">💳</div>
+                <div class="stat-value teal">—</div>
+                <div class="stat-icon">&#128179;</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Volume retraits (MAD)</div>
-                <div class="stat-value gold">2.4M</div>
-                <div class="stat-icon">💰</div>
+                <div class="stat-value gold">—</div>
+                <div class="stat-icon">&#128176;</div>
             </div>
         </div>
 
-        <!-- Grid principal -->
+        <!-- Grille principale -->
         <div class="dash-grid">
 
-            <!-- Activité récente -->
+            <!-- Tableau entreprises -->
             <div class="card card-gold">
-                <div class="card-title">📋 Activité récente</div>
-                <table style="margin-top:0">
-                    <thead>
-                    <tr>
-                        <th>Entreprise</th>
-                        <th>Action</th>
-                        <th>Date</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td class="td-name">TechMaroc SA</td>
-                        <td><span class="badge badge-actif">Actif</span></td>
-                        <td class="td-muted">13 Mar 2026</td>
-                    </tr>
-                    <tr>
-                        <td class="td-name">LogiCom</td>
-                        <td><span class="badge badge-gold">Nouveau</span></td>
-                        <td class="td-muted">12 Mar 2026</td>
-                    </tr>
-                    <tr>
-                        <td class="td-name">AlphaRH</td>
-                        <td><span class="badge badge-suspendu">Suspendu</span></td>
-                        <td class="td-muted">10 Mar 2026</td>
-                    </tr>
-                    </tbody>
-                </table>
+                <div class="card-title">&#127970; Entreprises enregistrees</div>
+                <h:panelGroup rendered="#{empty adminBean.entreprises}" layout="block">
+                    <div class="empty-state" style="padding:30px;">
+                        Aucune entreprise enregistree.
+                    </div>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{not empty adminBean.entreprises}" layout="block">
+                    <table style="margin-top:8px;">
+                        <thead>
+                        <tr><th>Nom</th><th>Secteur</th><th>Employes</th></tr>
+                        </thead>
+                        <tbody>
+                        <c:forEach items="#{adminBean.entreprises}" var="ent" begin="0" end="4">
+                            <tr>
+                                <td class="td-name"><h:outputText value="#{ent.nom}"/></td>
+                                <td class="td-muted"><h:outputText value="#{ent.secteurActivite != null ? ent.secteurActivite : '—'}"/></td>
+                                <td><h:outputText value="#{adminBean.getNbUtilisateurs(ent.id)}"/></td>
+                            </tr>
+                        </c:forEach>
+                        </tbody>
+                    </table>
+                </h:panelGroup>
+                <div style="margin-top:16px;">
+                    <a href="/QuikPay-1.0-SNAPSHOT/admin/entreprises.xhtml"
+                       class="btn btn-outline btn-sm">Voir toutes les entreprises</a>
+                </div>
             </div>
 
-            <!-- Accès rapides -->
+            <!-- Acces rapides + recap -->
             <div class="card">
-                <div class="card-title">⚡ Accès rapides</div>
+                <div class="card-title">&#9889; Acces rapides</div>
                 <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
-                    <a href="#" class="btn btn-gold" style="justify-content:center;">+ Nouvelle entreprise</a>
-                    <a href="#" class="btn btn-teal" style="justify-content:center;">👥 Gérer les utilisateurs</a>
-                    <a href="#" class="btn btn-outline" style="justify-content:center;">⚙ Paramètres globaux</a>
-                    <a href="#" class="btn btn-outline" style="justify-content:center;">📊 Rapports</a>
+                    <a href="/QuikPay-1.0-SNAPSHOT/admin/entreprises.xhtml"
+                       class="btn btn-gold" style="justify-content:center;">+ Nouvelle entreprise</a>
+                    <a href="/QuikPay-1.0-SNAPSHOT/admin/entreprises.xhtml"
+                       class="btn btn-teal" style="justify-content:center;">&#127970; Gerer les entreprises</a>
+                    <a href="/QuikPay-1.0-SNAPSHOT/rh/employes.xhtml"
+                       class="btn btn-outline" style="justify-content:center;">&#128101; Voir les employes</a>
+                </div>
+                <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border-2);">
+                    <div class="card-title" style="margin-bottom:12px;">&#128202; Recap plateforme</div>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:6px 0;border-bottom:1px solid var(--border-2);">
+                            <span style="color:var(--white-muted);">Entreprises</span>
+                            <span style="color:var(--gold);font-weight:700;"><h:outputText value="#{adminBean.nbEntreprises}"/></span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:6px 0;border-bottom:1px solid var(--border-2);">
+                            <span style="color:var(--white-muted);">Employes inscrits</span>
+                            <span style="font-weight:600;"><h:outputText value="#{adminBean.nbEmployes}"/></span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:6px 0;">
+                            <span style="color:var(--white-muted);">Transactions / Volume</span>
+                            <span style="color:var(--white-muted);font-size:0.78rem;">Apres integration module retrait</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
         </div>
 
-    </div>
-</h:body>
+    </ui:define>
+
+</ui:composition>
 </html>
