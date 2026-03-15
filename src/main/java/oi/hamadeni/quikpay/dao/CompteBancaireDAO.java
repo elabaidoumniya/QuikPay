@@ -1,0 +1,103 @@
+package oi.hamadeni.quikpay.dao;
+
+
+
+import jakarta.ejb.Stateless;
+import jakarta.persistence.NoResultException;
+import oi.hamadeni.quikpay.entity.CompteBancaire;
+
+import java.util.List;
+
+@Stateless
+public class CompteBancaireDAO extends GenericDAOImpl<CompteBancaire, Long> {
+
+    public CompteBancaireDAO() {
+        super(CompteBancaire.class);
+    }
+
+    // ─── Tous les comptes d'un employé ───────────────────────────
+    public List<CompteBancaire> findByEmployeId(Long employeId) {
+        return em.createQuery(
+                        "SELECT c FROM CompteBancaire c " +
+                                "WHERE c.employe.id = :employeId " +
+                                "ORDER BY c.estPrincipal DESC, c.dateCreation DESC",
+                        CompteBancaire.class)
+                .setParameter("employeId", employeId)
+                .getResultList();
+    }
+
+    // ─── Compte principal d'un employé ───────────────────────────
+    public CompteBancaire findComptePrincipalByEmployeId(Long employeId) {
+        try {
+            return em.createQuery(
+                            "SELECT c FROM CompteBancaire c " +
+                                    "WHERE c.employe.id = :employeId " +
+                                    "AND c.estPrincipal = true " +
+                                    "AND c.estValide = true",
+                            CompteBancaire.class)
+                    .setParameter("employeId", employeId)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
+
+    // ─── Comptes valides d'un employé ────────────────────────────
+    public List<CompteBancaire> findComptesValidsByEmployeId(Long employeId) {
+        return em.createQuery(
+                        "SELECT c FROM CompteBancaire c " +
+                                "WHERE c.employe.id = :employeId " +
+                                "AND c.estValide = true " +
+                                "ORDER BY c.estPrincipal DESC",
+                        CompteBancaire.class)
+                .setParameter("employeId", employeId)
+                .getResultList();
+    }
+
+    // ─── Trouver un compte par IBAN ──────────────────────────────
+    public CompteBancaire findByIban(String iban) {
+        try {
+            return em.createQuery(
+                            "SELECT c FROM CompteBancaire c " +
+                                    "WHERE c.iban = :iban",
+                            CompteBancaire.class)
+                    .setParameter("iban", iban)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
+
+    // ─── Vérifier si un IBAN existe déjà ─────────────────────────
+    public boolean existsByIban(String iban) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(c) FROM CompteBancaire c " +
+                                "WHERE c.iban = :iban",
+                        Long.class)
+                .setParameter("iban", iban)
+                .getSingleResult();
+        return count > 0;
+    }
+
+    // ─── Désactiver tous les comptes principaux d'un employé ─────
+    // (utile avant de définir un nouveau compte principal)
+    public void resetComptePrincipal(Long employeId) {
+        em.createQuery(
+                        "UPDATE CompteBancaire c SET c.estPrincipal = false " +
+                                "WHERE c.employe.id = :employeId")
+                .setParameter("employeId", employeId)
+                .executeUpdate();
+    }
+
+    // ─── Nombre de comptes valides d'un employé ──────────────────
+    public Integer countComptesValidsByEmployeId(Long employeId) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(c) FROM CompteBancaire c " +
+                                "WHERE c.employe.id = :employeId " +
+                                "AND c.estValide = true",
+                        Long.class)
+                .setParameter("employeId", employeId)
+                .getSingleResult();
+        return count != null ? count.intValue() : 0;
+    }
+}

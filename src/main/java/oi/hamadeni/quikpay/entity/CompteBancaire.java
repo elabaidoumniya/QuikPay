@@ -110,4 +110,30 @@ public class CompteBancaire implements Serializable {
                 ", creation="   + dateCreation  +
                 '}';
     }
+    public String getDisplayCompte() {
+
+        if (nomBanque == null) {
+            nomBanque = "";
+        }
+
+        if (iban == null || iban.length() < 4) {
+            return nomBanque;
+        }
+
+        String last4 = iban.substring(iban.length() - 4);
+
+        return nomBanque + " •••• " + last4;
+    }
+    // ─── Label statut pour affichage ─────────────────────────────
+    public String getStatutLabel() {
+        if (!estValide)   return "EN ATTENTE DE VALIDATION";
+        if (estPrincipal) return "PRINCIPAL & VALIDE";
+        return "VALIDE";
+    }
+
+    public String getStatutStyle() {
+        if (!estValide)   return "background:#fff3cd;color:#856404;";
+        if (estPrincipal) return "background:#d4edda;color:#155724;";
+        return "background:#cce5ff;color:#004085;";
+    }
 }

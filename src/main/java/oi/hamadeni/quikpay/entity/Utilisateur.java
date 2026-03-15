@@ -9,7 +9,6 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "utilisateurs")
 @Inheritance(strategy = InheritanceType.JOINED)
-@DiscriminatorColumn(name = "type_utilisateur", discriminatorType = DiscriminatorType.STRING)
 public abstract class Utilisateur implements Serializable {
 
     private static final long serialVersionUID = 1L;

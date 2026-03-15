@@ -67,4 +67,17 @@ public class EmployeDAO {
             return new ArrayList<>();
         }
     }
+    // ─── Trouver par email ────────────────────────────────────────
+    public Employe findByEmail(String email) {
+        try {
+            return em.createQuery(
+                            "SELECT e FROM Employe e " +
+                                    "WHERE e.email = :email",
+                            Employe.class)
+                    .setParameter("email", email)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
 }

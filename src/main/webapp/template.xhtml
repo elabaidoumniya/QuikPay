@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>QuikPAY - <ui:insert name="pageTitle">Dashboard</ui:insert></title>
+
+    <!-- Style global -->
+    <style type="text/css">
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .layout-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: #1e1e1e;
+            color: white;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar .logo {
+            color: #D4AF37;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 20px;
+        }
+        .sidebar .logo span {
+            color: white;
+            font-weight: normal;
+        }
+        .sidebar .menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            color: #ccc;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+        .sidebar .menu-item:hover, .sidebar .menu-item.active {
+            background-color: #2a2a2a;
+            color: #D4AF37;
+            border-left-color: #D4AF37;
+        }
+        .sidebar .menu-item i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        /* Main content */
+        .main-content {
+            flex: 1;
+            padding: 20px 30px;
+            background-color: #f8f9fa;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .welcome-text {
+            font-size: 1.2rem;
+            color: #1e1e1e;
+        }
+        .welcome-text strong {
+            color: #D4AF37;
+        }
+        .profile-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #D4AF37;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e1e1e;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">Quik<span>PAY</span></div>
+
+            <div class="menu-item #{currentPage == 'dashboard' ? 'active' : ''}"
+                 onclick="window.location.href='#{request.contextPath}/employe/dashboard.xhtml'">
+                <i class="pi pi-home"></i> Tableau de Bord
+            </div>
+            <div class="menu-item #{currentPage == 'retrait' ? 'active' : ''}"
+                 onclick="window.location.href='#{request.contextPath}/employe/retrait.xhtml'">
+                <i class="pi pi-money-bill"></i> Demande de Retrait
+            </div>
+            <div class="menu-item #{currentPage == 'compte' ? 'active' : ''}"
+                 onclick="window.location.href='#{request.contextPath}/employe/compte.xhtml'">
+                <i class="pi pi-credit-card"></i> Compte Bancaire
+            </div>
+            <div class="menu-item #{currentPage == 'historique' ? 'active' : ''}"
+                 onclick="window.location.href='#{request.contextPath}/employe/historique.xhtml'">
+                <i class="pi pi-history"></i> Historique
+            </div>
+            <div class="menu-item" onclick="window.location.href='#{request.contextPath}/employe/profil.xhtml'">
+                <i class="pi pi-user"></i> Profil
+            </div>
+            <div class="menu-item">
+                <p:commandButton value="Déconnexion" icon="pi pi-sign-out"
+                                 action="#{authBean.logout}"
+                                 styleClass="p-button-text p-button-plain" />
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="welcome-text">
+                    Bonjour, <strong>#{dashboardEmployeBean.nomComplet}</strong>
+                </div>
+                <div class="profile-menu">
+                    <span>#{dashboardEmployeBean.nomComplet}</span>
+                    <div class="avatar">
+                        #{dashboardEmployeBean.initiales}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenu dynamique -->
+            <ui:insert name="content">
+                <!-- Le contenu spécifique de chaque page sera inséré ici -->
+            </ui:insert>
+
+            <!-- Footer -->
+            <div class="footer">
+                © 2026 QuikPAY - Tous droits réservés
+            </div>
+        </div>
+    </div>
+</h:body>
+</html>

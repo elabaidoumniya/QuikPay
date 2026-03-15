@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 @Entity
 @Table(name = "rh")
-@DiscriminatorValue("RH")
+@PrimaryKeyJoinColumn(name = "id")
 public class RH extends Utilisateur implements Serializable {
 
     private static final long serialVersionUID = 1L;

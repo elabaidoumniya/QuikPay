@@ -1,0 +1,246 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/template.xhtml">
+
+    <ui:define name="pageTitle">Demande de Retrait</ui:define>
+    <ui:param name="currentPage" value="retrait"/>
+
+    <ui:define name="content">
+
+        <h:form id="retraitForm">
+
+            <p:messages id="messages" showDetail="true" closable="true"
+                        style="margin-bottom:20px;"/>
+
+            <!-- ───────── Titre ───────── -->
+            <div style="text-align:center;margin-bottom:25px;">
+                <h2 style="color:#1e1e1e;font-size:1.6rem;
+                           font-weight:bold;margin:0;">
+                    Nouvelle Demande de Retrait
+                </h2>
+            </div>
+
+            <!-- ───────── Carte Solde Disponible ───────── -->
+            <div style="background:#fff;border-radius:12px;padding:25px;
+                        box-shadow:0 2px 10px rgba(0,0,0,0.08);
+                        margin-bottom:25px;text-align:center;">
+
+                <div style="color:#888;font-size:0.9rem;margin-bottom:8px;">
+                    Mon Solde Disponible
+                </div>
+
+                <div style="font-size:2.2rem;font-weight:bold;
+                            color:#28a745;margin-bottom:15px;">
+                    <h:outputText value="#{demandeRetraitBean.salaireRetirable}">
+                        <f:convertNumber type="currency"
+                                         currencySymbol=" DH"
+                                         groupingUsed="true"
+                                         maxFractionDigits="2"/>
+                    </h:outputText>
+                </div>
+
+                <!-- ✅ Barre de progression sans EL dans style -->
+                <p:progressBar value="#{demandeRetraitBean.pourcentageRetirable}"
+                               style="height:10px;border-radius:5px;
+                                      margin-bottom:8px;"
+                               color="#D4AF37"
+                               displayOnly="true"/>
+
+                <!-- Légende -->
+                <div style="display:flex;justify-content:space-between;
+                            font-size:0.8rem;color:#888;margin-top:8px;">
+                    <span>
+                        <h:outputText value="#{demandeRetraitBean.pourcentageSalaireMax}"/>
+                        % du salaire gagné
+                    </span>
+                    <span>
+                        Plafond :
+                        <h:outputText value="#{demandeRetraitBean.plafondMontantRetrait}">
+                            <f:convertNumber type="currency"
+                                             currencySymbol=" DH"
+                                             maxFractionDigits="2"/>
+                        </h:outputText>
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- ───────── Saisie de la demande ───────── -->
+            <div style="background:#fff;border-radius:12px;padding:25px;
+                        box-shadow:0 2px 10px rgba(0,0,0,0.08);
+                        margin-bottom:25px;">
+
+                <h3 style="margin-top:0;margin-bottom:20px;color:#1e1e1e;
+                           font-size:1rem;border-bottom:2px solid #D4AF37;
+                           padding-bottom:10px;">
+                    Saisie de la demande
+                </h3>
+
+                <!-- Ligne 1 : Montant + Compte -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;
+                            gap:20px;margin-bottom:20px;">
+
+                    <!-- Montant -->
+                    <div>
+                        <p:outputLabel for="montant"
+                                       value="Montant du retrait *"
+                                       style="display:block;font-weight:bold;
+                                              color:#555;margin-bottom:6px;
+                                              font-size:0.9rem;"/>
+                        <p:inputNumber id="montant"
+                                       value="#{demandeRetraitBean.montantDemande}"
+                                       minValue="1"
+                                       maxValue="#{demandeRetraitBean.salaireRetirable}"
+                                       decimalPlaces="2"
+                                       required="true"
+                                       requiredMessage="Le montant est obligatoire."
+                                       placeholder="0.00"
+                                       style="width:100%;">
+                            <p:ajax event="change"
+                                    update="totalDeduire"
+                                    process="montant"/>
+                        </p:inputNumber>
+                    </div>
+
+                    <!-- Compte Bancaire -->
+                    <div>
+                        <p:outputLabel value="Compte Bancaire *"
+                                       style="display:block;font-weight:bold;
+                                              color:#555;margin-bottom:6px;
+                                              font-size:0.9rem;"/>
+                        <div style="background:#f5f5f5;border:1px solid #ddd;
+                                    border-radius:6px;padding:10px 14px;
+                                    color:#333;font-size:0.95rem;
+                                    display:flex;align-items:center;
+                                    min-height:38px;">
+                            <i class="pi pi-credit-card"
+                               style="color:#D4AF37;margin-right:8px;"></i>
+                            <h:outputText
+                                    rendered="#{demandeRetraitBean.comptePrincipal != null}"
+                                    value="#{demandeRetraitBean.comptePrincipal.nomBanque} - **** #{demandeRetraitBean.comptePrincipal.iban.substring(demandeRetraitBean.comptePrincipal.iban.length() - 4)}"/>
+                            <h:outputText
+                                    rendered="#{demandeRetraitBean.comptePrincipal == null}"
+                                    value="Aucun compte principal"
+                                    style="color:#dc3545;"/>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Ligne 2 : Frais + Total -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;
+                            gap:20px;">
+
+                    <!-- Frais de service -->
+                    <div>
+                        <p:outputLabel value="Frais de Service"
+                                       style="display:block;font-weight:bold;
+                                              color:#555;margin-bottom:6px;
+                                              font-size:0.9rem;"/>
+                        <div style="background:#f9f9f9;border:1px solid #eee;
+                                    border-radius:6px;padding:10px 14px;
+                                    color:#888;font-size:0.95rem;">
+                            <h:outputText value="#{demandeRetraitBean.fraisService}">
+                                <f:convertNumber type="currency"
+                                                 currencySymbol=" DH"
+                                                 maxFractionDigits="2"/>
+                            </h:outputText>
+                        </div>
+                    </div>
+
+                    <!-- Total à déduire -->
+                    <div>
+                        <p:outputLabel value="Total à déduire"
+                                       style="display:block;font-weight:bold;
+                                              color:#555;margin-bottom:6px;
+                                              font-size:0.9rem;"/>
+                        <p:outputPanel id="totalDeduire"
+                                       style="display:block;background:#f9f9f9;
+                                              border:1px solid #eee;
+                                              border-radius:6px;
+                                              padding:10px 14px;
+                                              color:#1e1e1e;font-weight:bold;
+                                              font-size:0.95rem;">
+                            <h:outputText value="#{demandeRetraitBean.totalADeduire}">
+                                <f:convertNumber type="currency"
+                                                 currencySymbol=" DH"
+                                                 maxFractionDigits="2"/>
+                            </h:outputText>
+                        </p:outputPanel>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ───────── Historique ───────── -->
+            <div style="background:#fff;border-radius:12px;padding:25px;
+                        box-shadow:0 2px 10px rgba(0,0,0,0.08);
+                        margin-bottom:25px;">
+
+                <h3 style="margin-top:0;margin-bottom:15px;color:#1e1e1e;
+                           font-size:1rem;border-bottom:2px solid #D4AF37;
+                           padding-bottom:10px;">
+                    <i class="pi pi-history"/> Dernières transactions
+                </h3>
+
+                <p:dataTable id="historiqueTable"
+                             value="#{demandeRetraitBean.dernieresTransactions}"
+                             var="t"
+                             emptyMessage="Aucune transaction trouvée."
+                             stripedRows="true"
+                             style="width:100%;">
+
+                    <p:column headerText="Date">
+                        <h:outputText value="#{t.dateDemande}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm"
+                                               type="localDateTime"/>
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="Type">
+                        <h:outputText value="Retrait"/>
+                    </p:column>
+
+                    <p:column headerText="Montant">
+                        <h:outputText value="#{t.montant}">
+                            <f:convertNumber type="currency"
+                                             currencySymbol=" DH"
+                                             maxFractionDigits="2"/>
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="Statut">
+                        <p:tag value="#{t.statut}"
+                               severity="#{t.statut == 'VALIDEE'    ? 'success' :
+                       t.statut == 'EN_ATTENTE' ? 'warning' :
+                       t.statut == 'TRANSFERE'  ? 'info' :
+                       t.statut == 'ECHOUE'     ? 'danger' :
+                       t.statut == 'REJETEE'    ? 'danger' :
+                       t.statut == 'ANNULEE'    ? 'secondary' :
+                       'info'}"/>
+                    </p:column>
+
+                </p:dataTable>
+
+            </div>
+
+            <!-- ───────── Bouton Confirmer ───────── -->
+            <p:commandButton value="Confirmer la Demande"
+                             action="#{demandeRetraitBean.soumettreRetrait}"
+                             icon="pi pi-check"
+                             style="width:100%;background:#28a745;
+                                    border-color:#28a745;color:#fff;
+                                    font-weight:bold;font-size:1rem;
+                                    padding:14px;border-radius:8px;"
+                             disabled="#{demandeRetraitBean.retraitImpossible}"
+                             process="@form"
+                             update="messages totalDeduire historiqueTable"/>
+
+        </h:form>
+
+    </ui:define>
+</ui:composition>
