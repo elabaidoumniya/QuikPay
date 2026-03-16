@@ -13,7 +13,8 @@
     <!-- Style global -->
     <style type="text/css">
         body {
-            background-color: #f8f9fa;
+            background-color: #0a0a0a;
+            color: white;
             font-family: 'Segoe UI', Roboto, sans-serif;
             margin: 0;
             padding: 0;
@@ -25,7 +26,7 @@
         /* Sidebar */
         .sidebar {
             width: 250px;
-            background-color: #1e1e1e;
+            background-color: #111111;
             color: white;
             padding: 20px 0;
             box-shadow: 2px 0 10px rgba(0,0,0,0.1);
@@ -35,7 +36,7 @@
             font-size: 24px;
             font-weight: bold;
             padding: 0 20px 20px 20px;
-            border-bottom: 1px solid #333;
+            border-bottom: 1px solid #2a2a2a;
             margin-bottom: 20px;
         }
         .sidebar .logo span {
@@ -46,13 +47,13 @@
             padding: 12px 20px;
             display: flex;
             align-items: center;
-            color: #ccc;
+            color: #b0b0b0;
             transition: all 0.3s;
             cursor: pointer;
             border-left: 3px solid transparent;
         }
         .sidebar .menu-item:hover, .sidebar .menu-item.active {
-            background-color: #2a2a2a;
+            background-color: #161616;
             color: #D4AF37;
             border-left-color: #D4AF37;
         }
@@ -64,7 +65,7 @@
         .main-content {
             flex: 1;
             padding: 20px 30px;
-            background-color: #f8f9fa;
+            background-color: #0a0a0a;
         }
         .header {
             display: flex;
@@ -72,11 +73,11 @@
             align-items: center;
             margin-bottom: 30px;
             padding-bottom: 15px;
-            border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid #2a2a2a;
         }
         .welcome-text {
             font-size: 1.2rem;
-            color: #1e1e1e;
+            color: white;
         }
         .welcome-text strong {
             color: #D4AF37;
@@ -94,16 +95,70 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #1e1e1e;
+            color: #0a0a0a;
             font-weight: bold;
         }
         .footer {
             margin-top: 40px;
             padding-top: 20px;
-            border-top: 1px solid #e0e0e0;
+            border-top: 1px solid #2a2a2a;
             text-align: center;
-            color: #666;
+            color: #b0b0b0;
             font-size: 0.9rem;
+        }
+        /* PrimeFaces overrides */
+        .ui-panel {
+            background: #111111 !important;
+            border: 1px solid #2a2a2a !important;
+            border-radius: 12px !important;
+            padding: 20px !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4) !important;
+            color: white !important;
+        }
+        .ui-panel .ui-panel-titlebar {
+            background: #111111 !important;
+            border-bottom: 1px solid #2a2a2a !important;
+            color: #D4AF37 !important;
+            font-weight: 600 !important;
+        }
+        .ui-button {
+            background: #D4AF37 !important;
+            border: none !important;
+            color: #0a0a0a !important;
+            font-weight: 600 !important;
+            border-radius: 8px !important;
+        }
+        .ui-button:hover {
+            background: #c9a84c !important;
+        }
+        .ui-inputfield {
+            background: #0f0f0f !important;
+            border: 1px solid #2a2a2a !important;
+            color: white !important;
+            border-radius: 6px !important;
+        }
+        .ui-inputfield:focus {
+            border-color: #D4AF37 !important;
+        }
+        .ui-datatable {
+            background: #111111 !important;
+            border: 1px solid #2a2a2a !important;
+            border-radius: 12px !important;
+        }
+        .ui-datatable .ui-datatable-header {
+            background: #111111 !important;
+            color: #D4AF37 !important;
+            border-bottom: 1px solid #2a2a2a !important;
+        }
+        .ui-datatable .ui-datatable-data tr {
+            background: #0f0f0f !important;
+            color: white !important;
+        }
+        .ui-datatable .ui-datatable-data tr:hover {
+            background: #161616 !important;
+        }
+        .ui-tag {
+            border-radius: 6px !important;
         }
     </style>
 </h:head>

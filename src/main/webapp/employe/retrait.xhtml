@@ -17,23 +17,23 @@
 
             <!-- ───────── Titre ───────── -->
             <div style="text-align:center;margin-bottom:25px;">
-                <h2 style="color:#1e1e1e;font-size:1.6rem;
+                <h2 style="color:white;font-size:1.6rem;
                            font-weight:bold;margin:0;">
                     Nouvelle Demande de Retrait
                 </h2>
             </div>
 
             <!-- ───────── Carte Solde Disponible ───────── -->
-            <div style="background:#fff;border-radius:12px;padding:25px;
-                        box-shadow:0 2px 10px rgba(0,0,0,0.08);
+            <div style="background:#111111;border-radius:12px;padding:25px;
+                        box-shadow:0 4px 20px rgba(0,0,0,0.4);
                         margin-bottom:25px;text-align:center;">
 
-                <div style="color:#888;font-size:0.9rem;margin-bottom:8px;">
+                <div style="color:#b0b0b0;font-size:0.9rem;margin-bottom:8px;">
                     Mon Solde Disponible
                 </div>
 
                 <div style="font-size:2.2rem;font-weight:bold;
-                            color:#28a745;margin-bottom:15px;">
+                            color:#D4AF37;margin-bottom:15px;">
                     <h:outputText value="#{demandeRetraitBean.salaireRetirable}">
                         <f:convertNumber type="currency"
                                          currencySymbol=" DH"
@@ -51,7 +51,7 @@
 
                 <!-- Légende -->
                 <div style="display:flex;justify-content:space-between;
-                            font-size:0.8rem;color:#888;margin-top:8px;">
+                            font-size:0.8rem;color:#b0b0b0;margin-top:8px;">
                     <span>
                         <h:outputText value="#{demandeRetraitBean.pourcentageSalaireMax}"/>
                         % du salaire gagné
@@ -69,11 +69,11 @@
             </div>
 
             <!-- ───────── Saisie de la demande ───────── -->
-            <div style="background:#fff;border-radius:12px;padding:25px;
-                        box-shadow:0 2px 10px rgba(0,0,0,0.08);
+            <div style="background:#111111;border-radius:12px;padding:25px;
+                        box-shadow:0 4px 20px rgba(0,0,0,0.4);
                         margin-bottom:25px;">
 
-                <h3 style="margin-top:0;margin-bottom:20px;color:#1e1e1e;
+                <h3 style="margin-top:0;margin-bottom:20px;color:white;
                            font-size:1rem;border-bottom:2px solid #D4AF37;
                            padding-bottom:10px;">
                     Saisie de la demande
@@ -88,7 +88,7 @@
                         <p:outputLabel for="montant"
                                        value="Montant du retrait *"
                                        style="display:block;font-weight:bold;
-                                              color:#555;margin-bottom:6px;
+                                              color:#b0b0b0;margin-bottom:6px;
                                               font-size:0.9rem;"/>
                         <p:inputNumber id="montant"
                                        value="#{demandeRetraitBean.montantDemande}"
@@ -109,11 +109,11 @@
                     <div>
                         <p:outputLabel value="Compte Bancaire *"
                                        style="display:block;font-weight:bold;
-                                              color:#555;margin-bottom:6px;
+                                              color:#b0b0b0;margin-bottom:6px;
                                               font-size:0.9rem;"/>
-                        <div style="background:#f5f5f5;border:1px solid #ddd;
+                        <div style="background:#0f0f0f;border:1px solid #2a2a2a;
                                     border-radius:6px;padding:10px 14px;
-                                    color:#333;font-size:0.95rem;
+                                    color:white;font-size:0.95rem;
                                     display:flex;align-items:center;
                                     min-height:38px;">
                             <i class="pi pi-credit-card"
@@ -138,11 +138,11 @@
                     <div>
                         <p:outputLabel value="Frais de Service"
                                        style="display:block;font-weight:bold;
-                                              color:#555;margin-bottom:6px;
+                                              color:#b0b0b0;margin-bottom:6px;
                                               font-size:0.9rem;"/>
-                        <div style="background:#f9f9f9;border:1px solid #eee;
+                        <div style="background:#0f0f0f;border:1px solid #2a2a2a;
                                     border-radius:6px;padding:10px 14px;
-                                    color:#888;font-size:0.95rem;">
+                                    color:#b0b0b0;font-size:0.95rem;">
                             <h:outputText value="#{demandeRetraitBean.fraisService}">
                                 <f:convertNumber type="currency"
                                                  currencySymbol=" DH"
@@ -155,14 +155,14 @@
                     <div>
                         <p:outputLabel value="Total à déduire"
                                        style="display:block;font-weight:bold;
-                                              color:#555;margin-bottom:6px;
+                                              color:#b0b0b0;margin-bottom:6px;
                                               font-size:0.9rem;"/>
                         <p:outputPanel id="totalDeduire"
-                                       style="display:block;background:#f9f9f9;
-                                              border:1px solid #eee;
+                                       style="display:block;background:#0f0f0f;
+                                              border:1px solid #2a2a2a;
                                               border-radius:6px;
                                               padding:10px 14px;
-                                              color:#1e1e1e;font-weight:bold;
+                                              color:white;font-weight:bold;
                                               font-size:0.95rem;">
                             <h:outputText value="#{demandeRetraitBean.totalADeduire}">
                                 <f:convertNumber type="currency"
@@ -177,11 +177,11 @@
             </div>
 
             <!-- ───────── Historique ───────── -->
-            <div style="background:#fff;border-radius:12px;padding:25px;
-                        box-shadow:0 2px 10px rgba(0,0,0,0.08);
+            <div style="background:#111111;border-radius:12px;padding:25px;
+                        box-shadow:0 4px 20px rgba(0,0,0,0.4);
                         margin-bottom:25px;">
 
-                <h3 style="margin-top:0;margin-bottom:15px;color:#1e1e1e;
+                <h3 style="margin-top:0;margin-bottom:15px;color:white;
                            font-size:1rem;border-bottom:2px solid #D4AF37;
                            padding-bottom:10px;">
                     <i class="pi pi-history"/> Dernières transactions
@@ -232,8 +232,8 @@
             <p:commandButton value="Confirmer la Demande"
                              action="#{demandeRetraitBean.soumettreRetrait}"
                              icon="pi pi-check"
-                             style="width:100%;background:#28a745;
-                                    border-color:#28a745;color:#fff;
+                             style="width:100%;background:#D4AF37;
+                                    border-color:#D4AF37;color:#0a0a0a;
                                     font-weight:bold;font-size:1rem;
                                     padding:14px;border-radius:8px;"
                              disabled="#{demandeRetraitBean.retraitImpossible}"

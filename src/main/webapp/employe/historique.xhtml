@@ -17,7 +17,7 @@
 
             <!-- ───────── Titre ───────── -->
             <div style="margin-bottom:25px;">
-                <h2 style="color:#1e1e1e; font-size:1.5rem; font-weight:bold;">
+                <h2 style="color:white; font-size:1.5rem; font-weight:bold;">
                     Mon Historique de Transactions
                 </h2>
             </div>
@@ -32,7 +32,7 @@
                     <div style="display:flex; gap:15px; margin-bottom:20px; align-items:flex-end;">
 
                         <!-- Navigation mois -->
-                        <div style="display:flex; align-items:center; gap:8px; background:#fff; border-radius:8px; padding:8px 14px; box-shadow:0 2px 8px rgba(0,0,0,0.08); border:1px solid #eee;">
+                        <div style="display:flex; align-items:center; gap:8px; background:#111111; border-radius:8px; padding:8px 14px; box-shadow:0 4px 20px rgba(0,0,0,0.4); border:1px solid #2a2a2a;">
 
                             <p:commandButton icon="pi pi-chevron-left"
                                              action="#{historiqueBean.moisPrecedent}"
@@ -55,7 +55,7 @@
                         <!-- Filtre Statut -->
                         <div>
                             <p:outputLabel value="Statut"
-                                           style="display:block;font-size:0.8rem;color:#888;margin-bottom:4px;"/>
+                                           style="display:block;font-size:0.8rem;color:#b0b0b0;margin-bottom:4px;"/>
 
                             <p:selectOneMenu value="#{historiqueBean.statutSelectionne}" style="min-width:160px">
 
@@ -77,9 +77,9 @@
                     <!-- ───────── Graphique ───────── -->
                     <p:outputPanel id="chartPanel">
 
-                        <div style="background:#fff;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+                        <div style="background:#111111;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
 
-                            <div style="color:#888;font-size:0.85rem;margin-bottom:15px;font-weight:bold;">
+                            <div style="color:#b0b0b0;font-size:0.85rem;margin-bottom:15px;font-weight:bold;">
                                 Tendance Mensuelle
                             </div>
 
@@ -88,8 +88,8 @@
                             </div>
 
                             <h:outputScript target="body">
-                                var labels = #{historiqueBean.chartLabelsAsJson};
-                                var dataValues = #{historiqueBean.chartValeursAsJson};
+                                var labels = #{historiqueBean.chartLabels};
+                                var dataValues = #{historiqueBean.chartValeurs};
 
                                 var existing = Chart.getChart("tendanceChart");
                                 if(existing){
@@ -132,7 +132,7 @@
                     <!-- ───────── Tableau ───────── -->
                     <p:outputPanel id="tablePanel">
 
-                        <div style="background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.08);overflow:hidden;">
+                        <div style="background:#111111;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.4);overflow:hidden;">
 
                             <p:dataTable value="#{historiqueBean.transactions}"
                                          var="t"
@@ -184,15 +184,15 @@
                 <!-- ───────── Résumé ───────── -->
                 <p:outputPanel id="resumeMois" style="width:220px;">
 
-                    <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+                    <div style="background:#111111;border-radius:12px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
 
-                        <div style="font-weight:bold;margin-bottom:20px;border-bottom:2px solid #D4AF37;padding-bottom:10px;">
+                        <div style="font-weight:bold;margin-bottom:20px;border-bottom:2px solid #D4AF37;padding-bottom:10px;color:white;">
                             Résumé du Mois (<h:outputText value="#{historiqueBean.moisAnnee}"/>)
                         </div>
 
                         <div style="margin-bottom:20px;">
-                            <div style="color:#888;font-size:0.8rem;">Total Retraits</div>
-                            <h:outputText value="#{historiqueBean.totalRetraits}">
+                            <div style="color:#b0b0b0;font-size:0.8rem;">Total Retraits</div>
+                            <h:outputText value="#{historiqueBean.totalRetraits}" style="color:white;">
                                 <f:convertNumber type="currency"
                                                  currencySymbol=" DH"
                                                  maxFractionDigits="2"/>
@@ -200,13 +200,13 @@
                         </div>
 
                         <div style="margin-bottom:20px;">
-                            <div style="color:#888;font-size:0.8rem;">Retraits en Attente</div>
-                            <h:outputText value="#{historiqueBean.nbEnAttente}"/>
+                            <div style="color:#b0b0b0;font-size:0.8rem;">Retraits en Attente</div>
+                            <h:outputText value="#{historiqueBean.nbEnAttente}" style="color:white;"/>
                         </div>
 
                         <div>
-                            <div style="color:#888;font-size:0.8rem;">Frais de Service</div>
-                            <h:outputText value="#{historiqueBean.fraisService}">
+                            <div style="color:#b0b0b0;font-size:0.8rem;">Frais de Service</div>
+                            <h:outputText value="#{historiqueBean.fraisService}" style="color:white;">
                                 <f:convertNumber type="currency"
                                                  currencySymbol=" DH"
                                                  maxFractionDigits="2"/>

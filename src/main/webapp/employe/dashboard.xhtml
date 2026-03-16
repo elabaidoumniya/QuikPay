@@ -15,7 +15,7 @@
         <!-- ─── Cartes Salaire ───────────────────────────────────── -->
         <p:panelGrid columns="3" style="width:100%; margin-top:20px;">
 
-            <p:panel header="💰 Salaire Net" style="text-align:center;">
+            <p:panel header="Salaire Net" style="text-align:center;">
                 <h:outputText value="#{dashboardEmployeBean.salaireNet}">
                     <f:convertNumber maxFractionDigits="2"
                                      groupingUsed="true"
@@ -24,7 +24,7 @@
                 </h:outputText>
             </p:panel>
 
-            <p:panel header="📈 Salaire Gagné" style="text-align:center;">
+            <p:panel header="Salaire Gagné" style="text-align:center;">
                 <h:outputText value="#{dashboardEmployeBean.salaireGagne}">
                     <f:convertNumber maxFractionDigits="2"
                                      groupingUsed="true"
@@ -33,7 +33,7 @@
                 </h:outputText>
             </p:panel>
 
-            <p:panel header="💸 Salaire Retirable" style="text-align:center;">
+            <p:panel header="Salaire Retirable" style="text-align:center;">
                 <h:outputText value="#{dashboardEmployeBean.salaireRetirable}">
                     <f:convertNumber maxFractionDigits="2"
                                      groupingUsed="true"
@@ -48,7 +48,7 @@
         </p:panelGrid>
 
         <!-- ─── Tableau dernières transactions ───────────────────── -->
-        <p:panel header="🕒 Dernières Transactions" style="margin-top:20px;">
+        <p:panel header="Dernières Transactions" style="margin-top:20px;">
             <p:dataTable value="#{dashboardEmployeBean.dernieresTransactions}"
                          var="t"
                          emptyMessage="Aucune transaction trouvée"

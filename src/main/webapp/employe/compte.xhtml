@@ -15,10 +15,9 @@
             <p:messages id="messages" showDetail="true" closable="true"
                         style="margin-bottom:20px;"/>
 
-            <!-- ───────── En-tête ───────── -->
             <div style="display:flex;justify-content:space-between;
                         align-items:center;margin-bottom:25px;">
-                <h2 style="color:#1e1e1e;font-size:1.5rem;
+                <h2 style="color:white;font-size:1.5rem;
                            font-weight:bold;margin:0;">
                     Mes Comptes Bancaires
                 </h2>
@@ -27,20 +26,20 @@
                                  action="#{compteBancaireBean.toggleFormulaire}"
                                  update="compteForm"
                                  process="@this"
-                                 style="background:#1e1e1e;border-color:#1e1e1e;
-                                        color:#D4AF37;font-weight:bold;
+                                 style="background:#D4AF37;border-color:#D4AF37;
+                                        color:#0a0a0a;font-weight:bold;
                                         padding:10px 20px;border-radius:8px;"/>
             </div>
 
             <!-- ───────── Formulaire ajout compte ───────── -->
             <p:outputPanel rendered="#{compteBancaireBean.afficherFormulaire}"
-                           style="display:block;background:#fff;
+                           style="display:block;background:#111111;
                                   border-radius:12px;padding:25px;
-                                  box-shadow:0 2px 10px rgba(0,0,0,0.08);
+                                  box-shadow:0 4px 20px rgba(0,0,0,0.4);
                                   margin-bottom:25px;
                                   border-left:4px solid #D4AF37;">
 
-                <h3 style="margin-top:0;color:#1e1e1e;
+                <h3 style="margin-top:0;color:white;
                            border-bottom:2px solid #D4AF37;
                            padding-bottom:10px;margin-bottom:20px;">
                     <i class="pi pi-plus-circle"/> Nouveau Compte Bancaire
@@ -51,7 +50,7 @@
                     <div>
                         <p:outputLabel for="nomBanque" value="Nom de la Banque *"
                                        style="display:block;font-weight:bold;
-                                              color:#555;margin-bottom:6px;
+                                              color:#b0b0b0;margin-bottom:6px;
                                               font-size:0.9rem;"/>
                         <p:inputText id="nomBanque"
                                      value="#{compteBancaireBean.nouveauNomBanque}"
@@ -64,7 +63,7 @@
                     <div>
                         <p:outputLabel for="titulaire" value="Titulaire *"
                                        style="display:block;font-weight:bold;
-                                              color:#555;margin-bottom:6px;
+                                              color:#b0b0b0;margin-bottom:6px;
                                               font-size:0.9rem;"/>
                         <p:inputText id="titulaire"
                                      value="#{compteBancaireBean.nouveauTitulaire}"
@@ -77,7 +76,7 @@
                     <div>
                         <p:outputLabel for="iban" value="IBAN *"
                                        style="display:block;font-weight:bold;
-                                              color:#555;margin-bottom:6px;
+                                              color:#b0b0b0;margin-bottom:6px;
                                               font-size:0.9rem;"/>
                         <p:inputText id="iban"
                                      value="#{compteBancaireBean.nouveauIban}"
@@ -90,7 +89,7 @@
                     <div>
                         <p:outputLabel for="bic" value="BIC / SWIFT *"
                                        style="display:block;font-weight:bold;
-                                              color:#555;margin-bottom:6px;
+                                              color:#b0b0b0;margin-bottom:6px;
                                               font-size:0.9rem;"/>
                         <p:inputText id="bic"
                                      value="#{compteBancaireBean.nouveauBicSwift}"
@@ -102,10 +101,10 @@
                 </div>
 
                 <!-- Info validation RH -->
-                <div style="background:#fff8e1;border-radius:8px;
+                <div style="background:#161616;border-radius:8px;
                             padding:12px 16px;margin-bottom:20px;
                             border-left:3px solid #D4AF37;
-                            font-size:0.85rem;color:#856404;">
+                            font-size:0.85rem;color:#b0b0b0;">
                     <i class="pi pi-info-circle"/> Ce compte sera soumis
                     à la validation du RH avant d'être utilisable.
                 </div>
@@ -125,9 +124,9 @@
                                      action="#{compteBancaireBean.toggleFormulaire}"
                                      update="compteForm"
                                      process="@this"
-                                     style="background:#6c757d;
-                                            border-color:#6c757d;
-                                            color:#fff;padding:10px 20px;
+                                     style="background:#2a2a2a;
+                                            border-color:#2a2a2a;
+                                            color:#b0b0b0;padding:10px 20px;
                                             border-radius:8px;"/>
                 </div>
 
@@ -139,18 +138,17 @@
 
                 <ui:repeat value="#{compteBancaireBean.comptes}" var="c">
 
-                    <!-- CORRECTION 1: styleClass remplacé par style conditionnel -->
-                    <div style="background:#fff;border-radius:12px;padding:25px;
-                                box-shadow:0 2px 10px rgba(0,0,0,0.08);
+                    <div style="background:#111111;border-radius:12px;padding:25px;
+                                box-shadow:0 4px 20px rgba(0,0,0,0.4);
                                 border-top:5px solid;
-                                border-top-color:#{c.estPrincipal ? '#1e1e1e' :
+                                border-top-color:#{c.estPrincipal ? '#D4AF37' :
                                                  c.estValide    ? '#28a745' :
                                                                   '#ffc107'};">
 
                         <!-- ─── Badge principal ─── -->
                         <div style="display:flex;justify-content:space-between;
                                     align-items:center;margin-bottom:15px;">
-                            <span style="font-weight:bold;color:#1e1e1e;">
+                            <span style="font-weight:bold;color:white;">
                                 <h:outputText value="#{c.nomBanque}"/>
                             </span>
                             <p:tag value="#{c.estPrincipal ? 'Principal' :
@@ -163,24 +161,24 @@
 
                         <!-- ─── Détails du compte ─── -->
                         <div style="margin-bottom:15px;">
-                            <div style="color:#888;font-size:0.8rem;">Titulaire</div>
-                            <div style="font-weight:500;margin-bottom:10px;">
+                            <div style="color:#b0b0b0;font-size:0.8rem;">Titulaire</div>
+                            <div style="font-weight:500;margin-bottom:10px;color:white;">
                                 <h:outputText value="#{c.titulaire}"/>
                             </div>
 
-                            <div style="color:#888;font-size:0.8rem;">IBAN</div>
-                            <div style="font-family:monospace;margin-bottom:10px;">
+                            <div style="color:#b0b0b0;font-size:0.8rem;">IBAN</div>
+                            <div style="font-family:monospace;margin-bottom:10px;color:white;">
                                 <h:outputText value="#{c.iban}"/>
                             </div>
 
-                            <div style="color:#888;font-size:0.8rem;">BIC/SWIFT</div>
-                            <div style="font-family:monospace;">
+                            <div style="color:#b0b0b0;font-size:0.8rem;">BIC/SWIFT</div>
+                            <div style="font-family:monospace;color:white;">
                                 <h:outputText value="#{c.bicSwift}"/>
                             </div>
                         </div>
 
                         <!-- ─── Date de création ─── -->
-                        <div style="font-size:0.75rem;color:#aaa;margin-top:10px;">
+                        <div style="font-size:0.75rem;color:#b0b0b0;margin-top:10px;">
                             Créé le <h:outputText value="#{c.dateCreation}">
                             <f:convertDateTime pattern="dd/MM/yyyy" type="localDate"/>
                         </h:outputText>
@@ -188,13 +186,12 @@
 
                         <!-- ─── Actions ─── -->
                         <div style="display:flex;gap:10px;margin-top:15px;
-                                    border-top:1px solid #eee;padding-top:15px;">
+                                    border-top:1px solid #2a2a2a;padding-top:15px;">
 
-                            <!-- Définir comme principal (si pas déjà principal) -->
                             <p:commandButton icon="pi pi-star"
                                              title="Définir comme compte principal"
                                              rendered="#{not c.estPrincipal and c.estValide}"
-                                             action="#{compteBancaireBean.definirPrincipal(c)}"
+                                             action="#{compteBancaireBean.definirComPrincipal(c)}"
                                              update="compteForm"
                                              process="@this"
                                              style="background:transparent;border:none;
@@ -219,11 +216,11 @@
 
             <!-- ───────── Message si aucun compte ───────── -->
             <p:outputPanel rendered="#{empty compteBancaireBean.comptes}">
-                <div style="text-align:center;padding:50px;background:#fff;
-                            border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.08);">
-                    <i class="pi pi-credit-card" style="font-size:3rem;color:#ccc;"></i>
-                    <h3 style="color:#666;">Aucun compte bancaire</h3>
-                    <p style="color:#999;">Cliquez sur "Ajouter un nouveau compte" pour commencer.</p>
+                <div style="text-align:center;padding:50px;background:#111111;
+                            border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+                    <i class="pi pi-credit-card" style="font-size:3rem;color:#b0b0b0;"></i>
+                    <h3 style="color:white;">Aucun compte bancaire</h3>
+                    <p style="color:#b0b0b0;">Cliquez sur "Ajouter un nouveau compte" pour commencer.</p>
                 </div>
             </p:outputPanel>
 
@@ -232,7 +229,7 @@
         <!-- Styles CSS pour les bordures (optionnel mais plus propre) -->
         <style>
             .border-principal {
-                border-top: 5px solid #1e1e1e !important;
+                border-top: 5px solid #D4AF37 !important;
             }
             .border-valide {
                 border-top: 5px solid #28a745 !important;
