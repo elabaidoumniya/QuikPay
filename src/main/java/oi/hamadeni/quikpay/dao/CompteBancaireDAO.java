@@ -1,7 +1,5 @@
 package oi.hamadeni.quikpay.dao;
 
-
-
 import jakarta.ejb.Stateless;
 import jakarta.persistence.NoResultException;
 import oi.hamadeni.quikpay.entity.CompteBancaire;
@@ -13,6 +11,32 @@ public class CompteBancaireDAO extends GenericDAOImpl<CompteBancaire, Long> {
 
     public CompteBancaireDAO() {
         super(CompteBancaire.class);
+    }
+
+    // ─── OVERRIDE findAll avec SELECT explicite ───────────────────
+    @Override
+    public List<CompteBancaire> findAll() {
+        return em.createQuery(
+                        "SELECT c FROM CompteBancaire c " +
+                                "JOIN FETCH c.employe " +
+                                "ORDER BY c.dateCreation DESC",
+                        CompteBancaire.class)
+                .getResultList();
+    }
+
+    // ─── findById avec JOIN FETCH employe (évite LazyInitializationException) ──
+    public CompteBancaire findByIdEager(Long id) {
+        try {
+            return em.createQuery(
+                            "SELECT c FROM CompteBancaire c " +
+                                    "JOIN FETCH c.employe " +
+                                    "WHERE c.id = :id",
+                            CompteBancaire.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
     }
 
     // ─── Tous les comptes d'un employé ───────────────────────────
@@ -80,7 +104,6 @@ public class CompteBancaireDAO extends GenericDAOImpl<CompteBancaire, Long> {
     }
 
     // ─── Désactiver tous les comptes principaux d'un employé ─────
-    // (utile avant de définir un nouveau compte principal)
     public void resetComptePrincipal(Long employeId) {
         em.createQuery(
                         "UPDATE CompteBancaire c SET c.estPrincipal = false " +
@@ -99,5 +122,14 @@ public class CompteBancaireDAO extends GenericDAOImpl<CompteBancaire, Long> {
                 .setParameter("employeId", employeId)
                 .getSingleResult();
         return count != null ? count.intValue() : 0;
+    }
+
+    // ─── Nombre de comptes en attente (ni validés ni rejetés) ────
+    public Long countEnAttente() {
+        return em.createQuery(
+                        "SELECT COUNT(c) FROM CompteBancaire c " +
+                                "WHERE c.estValide = false AND c.estRejete = false",
+                        Long.class)
+                .getSingleResult();
     }
 }

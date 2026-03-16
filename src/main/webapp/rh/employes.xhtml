@@ -1,144 +1,91 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html  xmlns="http://www.w3.org/1999/xhtml"
+<html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
       xmlns:c="jakarta.tags.core">
-<h:head>
-    <title>QuikPay — Gestion des Employés</title>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <h:outputStylesheet library="css" name="quikpay.css"/>
-    <style>
-        /* Modal de confirmation suppression */
-        .confirm-overlay {
-            display: none;
-            position: fixed; inset: 0; z-index: 999;
-            background: rgba(0,0,0,0.7);
-            align-items: center; justify-content: center;
-        }
-        .confirm-overlay.active { display: flex; }
-        .confirm-box {
-            background: var(--black-2);
-            border: 1px solid rgba(192,57,43,0.4);
-            border-radius: 14px;
-            padding: 32px 36px;
-            max-width: 420px; width: 90%;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
-            animation: popIn .2s ease;
-        }
-        @keyframes popIn { from { transform: scale(.92); opacity:0; } to { transform: scale(1); opacity:1; } }
 
-        /* Auto-dismiss message */
-        .alert-autodismiss {
-            animation: fadeIn .3s ease, fadeOut .5s ease 3s forwards;
-        }
-        @keyframes fadeOut {
-            from { opacity: 1; transform: translateY(0); max-height: 60px; }
-            to   { opacity: 0; transform: translateY(-8px); max-height: 0; padding: 0; margin: 0; }
-        }
-        .confirm-icon {
-            width: 52px; height: 52px; border-radius: 50%;
-            background: rgba(192,57,43,0.15);
-            border: 1px solid rgba(192,57,43,0.3);
-            display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 16px;
-            font-size: 1.4rem;
-        }
-        .confirm-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem; font-weight: 600;
-            color: var(--white); margin-bottom: 8px;
-        }
-        .confirm-name {
-            color: var(--red-light);
-            font-weight: 700;
-        }
-        .confirm-msg {
-            color: var(--white-muted); font-size: 0.85rem;
-            margin-bottom: 28px; line-height: 1.6;
-        }
-        .confirm-actions { display: flex; gap: 12px; justify-content: center; }
-        .btn-confirm-delete {
-            background: var(--red);
-            color: #fff;
-            border: none; padding: 10px 28px;
-            border-radius: 8px; font-size: 0.9rem; font-weight: 700;
-            cursor: pointer; font-family: var(--font-body);
-            transition: background .2s;
-        }
-        .btn-confirm-delete:hover { background: var(--red-light); }
-        .btn-confirm-cancel {
-            background: transparent;
-            color: var(--white-muted);
-            border: 1px solid var(--border-2);
-            padding: 10px 28px;
-            border-radius: 8px; font-size: 0.9rem;
-            cursor: pointer; font-family: var(--font-body);
-            transition: all .2s;
-        }
-        .btn-confirm-cancel:hover { color: var(--white); border-color: var(--border); }
+<ui:composition template="layout-rh.xhtml">
 
-        /* Déconnexion rouge */
-        .btn-logout {
-            background: rgba(192,57,43,0.12);
-            color: var(--red-light) !important;
-            border: 1px solid rgba(192,57,43,0.3);
-            padding: 5px 14px; border-radius: 7px;
-            font-size: 0.82rem; font-weight: 600;
-            cursor: pointer; font-family: var(--font-body);
-            text-decoration: none !important;
-            transition: all .2s; margin-left: 8px;
-        }
-        .btn-logout:hover { background: rgba(192,57,43,0.25); border-color: rgba(231,76,60,0.5); }
-    </style>
-</h:head>
-<h:body>
+    <ui:define name="title">Gestion des Employés — QuikPay RH</ui:define>
 
-    <!-- Modal confirmation suppression (HTML pur, pas JSF popup) -->
-    <div id="confirmOverlay" class="confirm-overlay">
-        <div class="confirm-box">
-            <div class="confirm-icon">🗑</div>
-            <div class="confirm-title">
-                Supprimer <span id="confirmName" class="confirm-name"></span> ?
-            </div>
-            <p class="confirm-msg">
-                Cette action est irréversible.<br/>
-                L'employé et son contrat seront définitivement supprimés.
-            </p>
-            <div class="confirm-actions">
-                <button class="btn-confirm-cancel" onclick="closeConfirm()">Annuler</button>
-                <button class="btn-confirm-delete" id="confirmDeleteBtn">Supprimer</button>
+    <ui:define name="content">
+
+        <!-- Modal confirmation suppression -->
+        <div id="confirmOverlay" class="confirm-overlay">
+            <div class="confirm-box">
+                <div class="confirm-icon">🗑</div>
+                <div class="confirm-title">
+                    Supprimer <span id="confirmName" class="confirm-name"></span> ?
+                </div>
+                <p class="confirm-msg">
+                    Cette action est irréversible.<br/>
+                    L'employé et son contrat seront définitivement supprimés.
+                </p>
+                <div class="confirm-actions">
+                    <button class="btn-confirm-cancel" onclick="closeConfirm()">Annuler</button>
+                    <button class="btn-confirm-delete" id="confirmDeleteBtn">Supprimer</button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Topbar -->
-    <nav class="topbar">
-        <a class="topbar-logo" href="#">Quik<span>Pay</span></a>
-        <span class="topbar-sep">/</span>
-        <span class="topbar-page">RH</span>
-        <span class="topbar-sep">/</span>
-        <span class="topbar-page">Employés</span>
-        <div class="topbar-spacer"/>
-        <div class="topbar-nav">
-            <a href="/QuikPay-1.0-SNAPSHOT/rh/dashboard.xhtml">Dashboard</a>
-            <a href="/QuikPay-1.0-SNAPSHOT/rh/employes.xhtml" class="active">Employés</a>
-            <a href="#">Contrats</a>
-        </div>
-        <div class="topbar-user">
-            <div class="avatar">RH</div>
-            <span>Responsable RH</span>
-            <h:form style="margin:0;padding:0;">
-                <h:commandButton value="Déconnexion"
-                                 action="#{authBean.logout}"
-                                 styleClass="btn-logout"/>
-            </h:form>
-        </div>
-    </nav>
-
-    <div class="page-wrap">
+        <style>
+            .confirm-overlay {
+                display: none;
+                position: fixed; inset: 0; z-index: 999;
+                background: rgba(0,0,0,0.7);
+                align-items: center; justify-content: center;
+            }
+            .confirm-overlay.active { display: flex; }
+            .confirm-box {
+                background: var(--black-2);
+                border: 1px solid rgba(192,57,43,0.4);
+                border-radius: 14px;
+                padding: 32px 36px;
+                max-width: 420px; width: 90%;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+                animation: popIn .2s ease;
+            }
+            @keyframes popIn { from { transform: scale(.92); opacity:0; } to { transform: scale(1); opacity:1; } }
+            .confirm-icon {
+                width: 52px; height: 52px; border-radius: 50%;
+                background: rgba(192,57,43,0.15);
+                border: 1px solid rgba(192,57,43,0.3);
+                display: flex; align-items: center; justify-content: center;
+                margin: 0 auto 16px; font-size: 1.4rem;
+            }
+            .confirm-title {
+                font-family: var(--font-display);
+                font-size: 1.1rem; font-weight: 600;
+                color: var(--white); margin-bottom: 8px;
+            }
+            .confirm-name  { color: var(--red-light); font-weight: 700; }
+            .confirm-msg   { color: var(--white-muted); font-size: 0.85rem; margin-bottom: 28px; line-height: 1.6; }
+            .confirm-actions { display: flex; gap: 12px; justify-content: center; }
+            .btn-confirm-delete {
+                background: var(--red); color: #fff;
+                border: none; padding: 10px 28px;
+                border-radius: 8px; font-size: 0.9rem; font-weight: 700;
+                cursor: pointer; font-family: var(--font-body); transition: background .2s;
+            }
+            .btn-confirm-delete:hover { background: var(--red-light); }
+            .btn-confirm-cancel {
+                background: transparent; color: var(--white-muted);
+                border: 1px solid var(--border-2); padding: 10px 28px;
+                border-radius: 8px; font-size: 0.9rem;
+                cursor: pointer; font-family: var(--font-body); transition: all .2s;
+            }
+            .btn-confirm-cancel:hover { color: var(--white); border-color: var(--border); }
+            .alert-autodismiss {
+                animation: fadeIn .3s ease, fadeOut .5s ease 3s forwards;
+            }
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translateY(0); max-height: 60px; }
+                to   { opacity: 0; transform: translateY(-8px); max-height: 0; padding: 0; margin: 0; }
+            }
+        </style>
 
         <div class="page-header">
             <div>
@@ -147,10 +94,8 @@
             </div>
         </div>
 
-        <!-- UN SEUL h:form -->
         <h:form id="mainForm">
 
-            <!-- Bouton caché pour effacer le message après auto-dismiss -->
             <h:commandButton id="clearMsgBtn"
                              style="display:none"
                              action="#{employeBean.clearMessage}">
@@ -191,9 +136,7 @@
                             #{employeBean.modeEdition ? '✏ Modifier l\'employé' : '＋ Nouvel employé'}
                         </div>
                         <div class="form-grid">
-
                             <div class="form-section-label">Informations personnelles</div>
-
                             <div class="form-group">
                                 <label class="form-label">Prénom *</label>
                                 <h:inputText value="#{employeBean.prenom}" styleClass="form-input" required="true"/>
@@ -238,7 +181,6 @@
 
                             <hr class="form-divider"/>
                             <div class="form-section-label">Contrat</div>
-
                             <div class="form-group">
                                 <label class="form-label">Type de contrat</label>
                                 <h:selectOneMenu value="#{employeBean.typeContrat}" styleClass="form-select">
@@ -285,20 +227,17 @@
                                     <f:ajax execute="@this" render="formPanel tablePanel msgPanel"/>
                                 </h:commandButton>
                             </div>
-
                         </div>
                     </div>
                 </h:panelGroup>
             </h:panelGroup>
-
-            <!-- Tableau -->
 
             <!-- Fiche détail employé -->
             <h:panelGroup id="detailPanel" layout="block">
                 <h:panelGroup rendered="#{employeBean.showDetail and employeBean.employeSelectionne != null}" layout="block">
                     <div class="form-panel" style="border-color:rgba(201,168,76,0.4);">
                         <div class="form-panel-title" style="display:flex;justify-content:space-between;align-items:center;">
-                            <span>&#128100; Fiche Employe</span>
+                            <span>👤 Fiche Employé</span>
                             <h:commandButton value="Fermer"
                                              styleClass="btn btn-outline btn-sm"
                                              action="#{employeBean.fermerDetail}"
@@ -311,10 +250,10 @@
                                 <div class="form-section-label" style="margin-bottom:14px;">Informations personnelles</div>
                                 <table style="width:100%;border-collapse:collapse;">
                                     <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;width:45%;">Nom complet</td>
-                                        <td style="padding:7px 0;font-weight:600;"><h:outputText value="#{employeBean.employeSelectionne.prenom}"/>&#160;<h:outputText value="#{employeBean.employeSelectionne.nom}"/></td></tr>
+                                        <td style="padding:7px 0;font-weight:600;"><h:outputText value="#{employeBean.employeSelectionne.prenom}"/> <h:outputText value="#{employeBean.employeSelectionne.nom}"/></td></tr>
                                     <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Email</td>
                                         <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.email}"/></td></tr>
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Telephone</td>
+                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Téléphone</td>
                                         <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.telephone}"/></td></tr>
                                     <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">CIN</td>
                                         <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.cin}"/></td></tr>
@@ -340,16 +279,16 @@
                                             <td style="padding:7px 0;">
                                                 <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat.statut.name() == 'ACTIF'}"><span class="badge badge-actif">ACTIF</span></h:panelGroup>
                                                 <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat.statut.name() == 'SUSPENDU'}"><span class="badge badge-suspendu">SUSPENDU</span></h:panelGroup>
-                                                <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat.statut.name() == 'EXPIRE'}"><span class="badge badge-expire">EXPIRE</span></h:panelGroup>
+                                                <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat.statut.name() == 'EXPIRE'}"><span class="badge badge-expire">EXPIRÉ</span></h:panelGroup>
                                             </td></tr>
-                                        <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Debut contrat</td>
+                                        <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Début contrat</td>
                                             <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.contrat.dateDebut}"/></td></tr>
                                         <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Fin contrat</td>
                                             <td style="padding:7px 0;"><h:outputText value="#{employeBean.employeSelectionne.contrat.dateFin}"/></td></tr>
                                     </table>
                                 </h:panelGroup>
                                 <h:panelGroup rendered="#{employeBean.employeSelectionne.contrat == null}" layout="block">
-                                    <span style="color:var(--white-muted);font-size:0.85rem;">Aucun contrat associe.</span>
+                                    <span style="color:var(--white-muted);font-size:0.85rem;">Aucun contrat associé.</span>
                                 </h:panelGroup>
                             </div>
                         </div>
@@ -357,6 +296,7 @@
                 </h:panelGroup>
             </h:panelGroup>
 
+            <!-- Tableau employés -->
             <div class="table-panel">
                 <div class="table-header">
                     <span class="table-header-title">Liste des employés</span>
@@ -401,9 +341,9 @@
                                     </td>
                                     <td>#{emp.contrat != null ? emp.contrat.poste : '—'}</td>
                                     <td>
-                                            <span style="color:var(--gold-light);font-weight:600;">
-                                                #{emp.contrat != null ? emp.contrat.salaireNet : '—'}
-                                            </span>
+                                        <span style="color:var(--gold-light);font-weight:600;">
+                                            #{emp.contrat != null ? emp.contrat.salaireNet : '—'}
+                                        </span>
                                         <span class="td-muted"> MAD</span>
                                     </td>
                                     <td>#{emp.contrat != null ? emp.contrat.typeContrat : '—'}</td>
@@ -425,35 +365,27 @@
                                     </td>
                                     <td>
                                         <div class="td-actions">
-                                            <!-- VOIR -->
                                             <h:commandButton value="Voir"
                                                              styleClass="btn btn-outline btn-sm"
                                                              action="#{employeBean.voir(emp.id)}">
                                                 <f:ajax execute="@this" render="detailPanel formPanel msgPanel"/>
                                             </h:commandButton>
-
-                                            <!-- MODIFIER -->
                                             <h:commandButton value="Modifier"
                                                              styleClass="btn btn-teal btn-sm"
                                                              action="#{employeBean.editer(emp.id)}">
                                                 <f:ajax execute="@this" render="formPanel tablePanel msgPanel"/>
                                             </h:commandButton>
-
-                                            <!-- SUSPENDRE -->
                                             <h:commandButton value="Suspendre"
                                                              styleClass="btn btn-amber btn-sm"
                                                              action="#{employeBean.suspendre(emp.id)}"
                                                              rendered="#{emp.contrat != null and emp.contrat.statut.name() != 'SUSPENDU'}">
                                                 <f:ajax execute="@this" render="tablePanel msgPanel"/>
                                             </h:commandButton>
-
-                                            <!-- SUPPRIMER — déclenche la modal JS, pas un confirm() navigateur -->
                                             <button type="button"
                                                     class="btn btn-red btn-sm"
                                                     onclick="openConfirm('#{emp.prenom} #{emp.nom}', 'mainForm:del_#{emp.id}')">
                                                 Supprimer
                                             </button>
-                                            <!-- Bouton hidden réel JSF -->
                                             <h:commandButton id="del_#{emp.id}"
                                                              style="display:none"
                                                              action="#{employeBean.supprimer(emp.id)}">
@@ -470,71 +402,62 @@
             </div>
 
         </h:form>
-    </div>
 
-    <!-- Script modal confirmation -->
-    <script type="text/javascript">
-        var _pendingDeleteId = null;
-        var _msgTimer = null;
+        <!-- Scripts -->
+        <script type="text/javascript">
+            var _pendingDeleteId = null;
+            var _msgTimer = null;
 
-        /* ── Auto-dismiss message après chaque réponse Ajax ── */
-        if (typeof jsf !== 'undefined') {
-            jsf.ajax.addOnEvent(function(data) {
-                if (data.status === 'success') {
-                    startMsgTimer();
-                }
-            });
-        }
-
-        function startMsgTimer() {
-            // Relancer l'animation CSS en retirant/ajoutant la classe
-            var alerts = document.querySelectorAll('.alert-autodismiss');
-            alerts.forEach(function(el) {
-                el.style.animation = 'none';
-                el.offsetHeight; // reflow
-                el.style.animation = '';
-            });
-
-            // Effacer via un clic sur un bouton hidden après 3.5s
-            if (_msgTimer) clearTimeout(_msgTimer);
-            _msgTimer = setTimeout(function() {
-                var btn = document.getElementById('mainForm:clearMsgBtn');
-                if (btn) btn.click();
-            }, 3500);
-        }
-
-        // Lancer aussi au chargement si un message est déjà présent
-        window.addEventListener('load', function() {
-            var alerts = document.querySelectorAll('.alert-autodismiss');
-            if (alerts.length > 0) startMsgTimer();
-        });
-
-        /* ── Modal confirmation suppression ── */
-
-        function openConfirm(name, btnId) {
-            document.getElementById('confirmName').textContent = name;
-            _pendingDeleteId = btnId;
-            document.getElementById('confirmOverlay').classList.add('active');
-        }
-
-        function closeConfirm() {
-            document.getElementById('confirmOverlay').classList.remove('active');
-            _pendingDeleteId = null;
-        }
-
-        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
-            if (_pendingDeleteId) {
-                var btn = document.getElementById(_pendingDeleteId);
-                if (btn) btn.click();
+            if (typeof jsf !== 'undefined') {
+                jsf.ajax.addOnEvent(function(data) {
+                    if (data.status === 'success') startMsgTimer();
+                });
             }
-            closeConfirm();
-        });
 
-        // Fermer en cliquant hors de la box
-        document.getElementById('confirmOverlay').addEventListener('click', function(e) {
-            if (e.target === this) closeConfirm();
-        });
-    </script>
+            function startMsgTimer() {
+                var alerts = document.querySelectorAll('.alert-autodismiss');
+                alerts.forEach(function(el) {
+                    el.style.animation = 'none';
+                    el.offsetHeight;
+                    el.style.animation = '';
+                });
+                if (_msgTimer) clearTimeout(_msgTimer);
+                _msgTimer = setTimeout(function() {
+                    var btn = document.getElementById('mainForm:clearMsgBtn');
+                    if (btn) btn.click();
+                }, 3500);
+            }
 
-</h:body>
+            window.addEventListener('load', function() {
+                var alerts = document.querySelectorAll('.alert-autodismiss');
+                if (alerts.length > 0) startMsgTimer();
+            });
+
+            function openConfirm(name, btnId) {
+                document.getElementById('confirmName').textContent = name;
+                _pendingDeleteId = btnId;
+                document.getElementById('confirmOverlay').classList.add('active');
+            }
+
+            function closeConfirm() {
+                document.getElementById('confirmOverlay').classList.remove('active');
+                _pendingDeleteId = null;
+            }
+
+            document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+                if (_pendingDeleteId) {
+                    var btn = document.getElementById(_pendingDeleteId);
+                    if (btn) btn.click();
+                }
+                closeConfirm();
+            });
+
+            document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+                if (e.target === this) closeConfirm();
+            });
+        </script>
+
+    </ui:define>
+
+</ui:composition>
 </html>

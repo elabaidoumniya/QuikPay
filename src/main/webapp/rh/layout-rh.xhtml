@@ -38,15 +38,29 @@
         <span class="topbar-page">Ressources Humaines</span>
         <div class="topbar-spacer"/>
         <div class="topbar-nav">
-            <a href="/QuikPay-1.0-SNAPSHOT/rh/dashboard.xhtml">Dashboard</a>
-            <a href="/QuikPay-1.0-SNAPSHOT/rh/employes.xhtml">Employes</a>
-            <a href="/QuikPay-1.0-SNAPSHOT/rh/regles.xhtml">Regles Metier</a>
+            <!-- active détecté automatiquement via servletPath -->
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/dashboard.xhtml"
+               class="#{request.servletPath.contains('dashboard') ? 'active' : ''}">
+                Tableau de bord
+            </a>
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/employes.xhtml"
+               class="#{request.servletPath.contains('employes') ? 'active' : ''}">
+                Employés
+            </a>
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/validation-comptes.xhtml"
+               class="#{request.servletPath.contains('validation') ? 'active' : ''}">
+                 Comptes Bancaires
+            </a>
+            <a href="/QuikPay-1.0-SNAPSHOT/rh/regles.xhtml"
+               class="#{request.servletPath.contains('regles') ? 'active' : ''}">
+                Règles Métier
+            </a>
         </div>
         <div class="topbar-user">
             <div class="avatar">RH</div>
             <span>Responsable RH</span>
             <h:form style="margin:0;">
-                <h:commandButton value="Deconnexion"
+                <h:commandButton value="Déconnexion"
                                  action="#{authBean.logout}"
                                  styleClass="btn-logout"/>
             </h:form>
@@ -63,7 +77,6 @@
 
         function autoDismiss() {
             if (_dismissTimer) { clearTimeout(_dismissTimer); _dismissTimer = null; }
-
             _dismissTimer = setTimeout(function() {
                 var alerts = document.querySelectorAll('.alert-autodismiss');
                 alerts.forEach(function(el) {
@@ -72,7 +85,7 @@
                     setTimeout(function() { el.style.display = 'none'; }, 500);
                 });
                 var btn = document.querySelector('[id$="clearMsgBtn"]');
-                if (btn) { btn.click(); }
+                if (btn) btn.click();
                 _dismissTimer = null;
             }, 3000);
         }

@@ -59,7 +59,6 @@
                                      placeholder="Ex: Attijariwafa Bank"
                                      style="width:100%;"/>
                     </div>
-
                     <div>
                         <p:outputLabel for="titulaire" value="Titulaire *"
                                        style="display:block;font-weight:bold;
@@ -72,7 +71,6 @@
                                      placeholder="Ex: Ahmed Benali"
                                      style="width:100%;"/>
                     </div>
-
                     <div>
                         <p:outputLabel for="iban" value="IBAN *"
                                        style="display:block;font-weight:bold;
@@ -85,7 +83,6 @@
                                      placeholder="Ex: MA64 0000 0000 0000 0000 0000"
                                      style="width:100%;"/>
                     </div>
-
                     <div>
                         <p:outputLabel for="bic" value="BIC / SWIFT *"
                                        style="display:block;font-weight:bold;
@@ -100,7 +97,6 @@
                     </div>
                 </div>
 
-                <!-- Info validation RH -->
                 <div style="background:#161616;border-radius:8px;
                             padding:12px 16px;margin-bottom:20px;
                             border-left:3px solid #D4AF37;
@@ -115,8 +111,7 @@
                                      action="#{compteBancaireBean.ajouterCompte}"
                                      update="compteForm messages"
                                      process="compteForm"
-                                     style="background:#D4AF37;
-                                            border-color:#D4AF37;
+                                     style="background:#D4AF37;border-color:#D4AF37;
                                             color:#1e1e1e;font-weight:bold;
                                             padding:10px 20px;border-radius:8px;"/>
                     <p:commandButton value="Annuler"
@@ -124,8 +119,7 @@
                                      action="#{compteBancaireBean.toggleFormulaire}"
                                      update="compteForm"
                                      process="@this"
-                                     style="background:#2a2a2a;
-                                            border-color:#2a2a2a;
+                                     style="background:#2a2a2a;border-color:#2a2a2a;
                                             color:#b0b0b0;padding:10px 20px;
                                             border-radius:8px;"/>
                 </div>
@@ -138,56 +132,68 @@
 
                 <ui:repeat value="#{compteBancaireBean.comptes}" var="c">
 
+                    <!-- ─────────────────────────────────────────────────────
+                         Couleur bordure :
+                           OR      → compte principal
+                           ROUGE   → compte rejeté
+                           VERT    → compte validé
+                           ORANGE  → en attente
+                    ──────────────────────────────────────────────────────── -->
                     <div style="background:#111111;border-radius:12px;padding:25px;
                                 box-shadow:0 4px 20px rgba(0,0,0,0.4);
-                                border-top:5px solid;
-                                border-top-color:#{c.estPrincipal ? '#D4AF37' :
-                                                 c.estValide    ? '#28a745' :
-                                                                  '#ffc107'};">
+                                border-top:5px solid #{c.estPrincipal ? '#D4AF37' :
+                                                       c.estRejete    ? '#dc3545' :
+                                                       c.estValide    ? '#28a745' :
+                                                                        '#ffc107'};">
 
-                        <!-- ─── Badge principal ─── -->
+                        <!-- ─── Nom banque + Badge statut ─── -->
                         <div style="display:flex;justify-content:space-between;
                                     align-items:center;margin-bottom:15px;">
                             <span style="font-weight:bold;color:white;">
                                 <h:outputText value="#{c.nomBanque}"/>
                             </span>
+                            <!-- Badge : vérifie estRejete EN PREMIER -->
                             <p:tag value="#{c.estPrincipal ? 'Principal' :
-                                            c.estValide ? 'Validé' :
-                                                          'En attente'}"
-                                   severity="#{c.estPrincipal ? 'info' :
-                                              c.estValide ? 'success' :
-                                                            'warn'}"/>
+                                           c.estRejete    ? 'Rejeté'    :
+                                           c.estValide    ? 'Validé'    :
+                                                            'En attente'}"
+                                   severity="#{c.estPrincipal ? 'info'    :
+                                              c.estRejete    ? 'danger'  :
+                                              c.estValide    ? 'success' :
+                                                               'warn'}"/>
                         </div>
 
-                        <!-- ─── Détails du compte ─── -->
+                        <!-- ─── Détails ─── -->
                         <div style="margin-bottom:15px;">
                             <div style="color:#b0b0b0;font-size:0.8rem;">Titulaire</div>
                             <div style="font-weight:500;margin-bottom:10px;color:white;">
                                 <h:outputText value="#{c.titulaire}"/>
                             </div>
-
                             <div style="color:#b0b0b0;font-size:0.8rem;">IBAN</div>
                             <div style="font-family:monospace;margin-bottom:10px;color:white;">
                                 <h:outputText value="#{c.iban}"/>
                             </div>
-
                             <div style="color:#b0b0b0;font-size:0.8rem;">BIC/SWIFT</div>
                             <div style="font-family:monospace;color:white;">
                                 <h:outputText value="#{c.bicSwift}"/>
                             </div>
                         </div>
 
-                        <!-- ─── Date de création ─── -->
+                        <!-- ─── Date ─── -->
                         <div style="font-size:0.75rem;color:#b0b0b0;margin-top:10px;">
-                            Créé le <h:outputText value="#{c.dateCreation}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" type="localDate"/>
-                        </h:outputText>
+                            Créé le
+                            <h:outputText value="#{c.dateCreation}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" type="localDate"/>
+                            </h:outputText>
                         </div>
 
                         <!-- ─── Actions ─── -->
-                        <div style="display:flex;gap:10px;margin-top:15px;
-                                    border-top:1px solid #2a2a2a;padding-top:15px;">
+                        <!-- Masquer toutes les actions si le compte est rejeté -->
+                        <h:panelGroup rendered="#{not c.estRejete}" layout="block"
+                                      style="display:flex;gap:10px;margin-top:15px;
+                                             border-top:1px solid #2a2a2a;padding-top:15px;">
 
+                            <!-- Définir principal : visible si validé et pas déjà principal -->
                             <p:commandButton icon="pi pi-star"
                                              title="Définir comme compte principal"
                                              rendered="#{not c.estPrincipal and c.estValide}"
@@ -197,7 +203,7 @@
                                              style="background:transparent;border:none;
                                                     color:#D4AF37;"/>
 
-                            <!-- Supprimer (seulement si pas principal) -->
+                            <!-- Supprimer : seulement si pas principal et pas rejeté -->
                             <p:commandButton icon="pi pi-trash"
                                              title="Supprimer ce compte"
                                              rendered="#{not c.estPrincipal}"
@@ -206,38 +212,33 @@
                                              process="@this"
                                              style="background:transparent;border:none;
                                                     color:#dc3545;"/>
-                        </div>
+                        </h:panelGroup>
+
+                        <!-- Message si rejeté -->
+                        <h:panelGroup rendered="#{c.estRejete}" layout="block"
+                                      style="margin-top:15px;border-top:1px solid #2a2a2a;
+                                             padding-top:15px;">
+                            <span style="font-size:0.8rem;color:#dc3545;">
+                                ✗ Ce compte a été rejeté par le RH.
+                            </span>
+                        </h:panelGroup>
 
                     </div>
 
                 </ui:repeat>
-
             </div>
 
             <!-- ───────── Message si aucun compte ───────── -->
             <p:outputPanel rendered="#{empty compteBancaireBean.comptes}">
                 <div style="text-align:center;padding:50px;background:#111111;
                             border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
-                    <i class="pi pi-credit-card" style="font-size:3rem;color:#b0b0b0;"></i>
+                    <i class="pi pi-credit-card" style="font-size:3rem;color:#b0b0b0;"/>
                     <h3 style="color:white;">Aucun compte bancaire</h3>
                     <p style="color:#b0b0b0;">Cliquez sur "Ajouter un nouveau compte" pour commencer.</p>
                 </div>
             </p:outputPanel>
 
         </h:form>
-
-        <!-- Styles CSS pour les bordures (optionnel mais plus propre) -->
-        <style>
-            .border-principal {
-                border-top: 5px solid #D4AF37 !important;
-            }
-            .border-valide {
-                border-top: 5px solid #28a745 !important;
-            }
-            .border-en-attente {
-                border-top: 5px solid #ffc107 !important;
-            }
-        </style>
 
     </ui:define>
 

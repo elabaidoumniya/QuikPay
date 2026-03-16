@@ -40,12 +40,19 @@ public class EntrepriseDAO {
                 .getSingleResult();
     }
 
+    // ─── Fix : utiliser la table employes directement ─────────────
+    // TYPE(u) cause un NullPointerException avec Hibernate 6 + table-per-class
+    // On passe par la table employes via une jointure native sur l'entité Employe
     public long countEmployes() {
         try {
             return em.createQuery(
-                    "SELECT COUNT(u) FROM Utilisateur u WHERE TYPE(u) = oi.hamadeni.quikpay.entity.Employe",
-                    Long.class).getSingleResult();
-        } catch (Exception ex) { return 0L; }
+                    "SELECT COUNT(emp) FROM Employe emp",
+                    Long.class
+            ).getSingleResult();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return 0L;
+        }
     }
 
     /** Compte les utilisateurs d'une entreprise SANS charger la collection lazy. */
@@ -56,7 +63,9 @@ public class EntrepriseDAO {
                             Long.class)
                     .setParameter("eid", entrepriseId)
                     .getSingleResult();
-        } catch (Exception e) { return 0L; }
+        } catch (Exception e) {
+            return 0L;
+        }
     }
 
     public boolean existsBySiret(String siret, Long excludeId) {

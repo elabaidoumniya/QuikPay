@@ -5,6 +5,7 @@ import jakarta.ejb.EJB;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.inject.Named;
 import oi.hamadeni.quikpay.dao.EntrepriseDAO;
+import oi.hamadeni.quikpay.dao.TransactionDAO;
 import oi.hamadeni.quikpay.entity.Entreprise;
 
 import java.io.Serializable;
@@ -16,8 +17,8 @@ public class AdminBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @EJB
-    private EntrepriseDAO entrepriseDAO;
+    @EJB private EntrepriseDAO  entrepriseDAO;
+    @EJB private TransactionDAO transactionDAO;
 
     // ── Champs formulaire entreprise ──────────────────────────────
     private String nom;
@@ -27,39 +28,64 @@ public class AdminBean implements Serializable {
     private String telephone;
     private String adresse;
     private String secteurActivite;
+    private Integer maxEmployes;        // quota max employés
+
+    // ── Stats dashboard ───────────────────────────────────────────
+    private Long   nbEntreprises    = 0L;
+    private Long   nbEmployes       = 0L;
+    private Long   nbTransactionsMois = 0L;
+    private Double volumeMois       = 0.0;
+    private Double volumeTotal      = 0.0;
+    private Double tauxSucces       = 0.0;
+    private List<Object[]> topEntreprises;
 
     // ── État UI ───────────────────────────────────────────────────
-    private Long    selectedId;
-    private String  message;
-    private boolean messageErreur = false;
-    private boolean showForm      = false;
-    private boolean modeEdition   = false;
+    private Long       selectedId;
+    private String     message;
+    private boolean    messageErreur        = false;
+    private boolean    showForm             = false;
+    private boolean    modeEdition          = false;
     private Entreprise entrepriseSelectionnee = null;
-    private boolean showDetail    = false;
+    private boolean    showDetail           = false;
 
+    // ─────────────────────────────────────────────────────────────
+    // INIT
+    // ─────────────────────────────────────────────────────────────
     @PostConstruct
-    public void init() { }
+    public void init() {
+        chargerStats();
+    }
 
-    // ── Liste ─────────────────────────────────────────────────────
+    public void chargerStats() {
+        try {
+            nbEntreprises      = entrepriseDAO.countAll();
+            nbEmployes         = entrepriseDAO.countEmployes();
+            nbTransactionsMois = transactionDAO.countMoisCourant();
+            volumeMois         = transactionDAO.volumeMoisCourant();
+            volumeTotal        = transactionDAO.volumeTotal();
+            tauxSucces         = transactionDAO.tauxSucces();
+            topEntreprises     = transactionDAO.topEntreprises();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void rafraichir() { chargerStats(); }
+
+    // ─────────────────────────────────────────────────────────────
+    // LISTE & STATS
+    // ─────────────────────────────────────────────────────────────
     public List<Entreprise> getEntreprises() {
         return entrepriseDAO.findAll();
     }
 
-    // ── Stats dashboard ───────────────────────────────────────────
-    public long getNbEntreprises() {
-        return entrepriseDAO.countAll();
-    }
-
-    /** Nombre d utilisateurs par entreprise (sans lazy) */
     public long getNbUtilisateurs(Long entrepriseId) {
         return entrepriseDAO.countUtilisateursByEntrepriseId(entrepriseId);
     }
 
-    public long getNbEmployes() {
-        return entrepriseDAO.countEmployes();
-    }
-
-    // ── Ouvrir formulaire création ────────────────────────────────
+    // ─────────────────────────────────────────────────────────────
+    // CRUD ENTREPRISE
+    // ─────────────────────────────────────────────────────────────
     public String nouvelleEntreprise() {
         resetFormulaire();
         modeEdition = false;
@@ -68,15 +94,13 @@ public class AdminBean implements Serializable {
         return null;
     }
 
-    // ── Annuler ───────────────────────────────────────────────────
     public String annuler() {
         resetFormulaire();
-        showForm  = false;
-        message   = null;
+        showForm = false;
+        message  = null;
         return null;
     }
 
-    // ── Sauvegarder (création ou modification) ────────────────────
     public String sauvegarder() {
         if (!valider()) return null;
         try {
@@ -111,6 +135,7 @@ public class AdminBean implements Serializable {
             showForm      = false;
             modeEdition   = false;
             resetFormulaire();
+            chargerStats();
         } catch (Exception ex) {
             message = "Erreur : " + ex.getMessage();
             messageErreur = true;
@@ -118,7 +143,6 @@ public class AdminBean implements Serializable {
         return null;
     }
 
-    // ── Charger pour modification ─────────────────────────────────
     public String editer(Long id) {
         Entreprise e = entrepriseDAO.findById(id);
         if (e == null) { message = "Entreprise introuvable."; return null; }
@@ -137,7 +161,6 @@ public class AdminBean implements Serializable {
         return null;
     }
 
-    // ── Voir la fiche détail ──────────────────────────────────────
     public String voir(Long id) {
         entrepriseSelectionnee = entrepriseDAO.findById(id);
         showDetail = true;
@@ -151,7 +174,9 @@ public class AdminBean implements Serializable {
         return null;
     }
 
-    // ── Supprimer ─────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────────
+    // SUPPRESSION
+    // ─────────────────────────────────────────────────────────────
     public String supprimer(Long id) {
         try {
             entrepriseDAO.delete(id);
@@ -162,6 +187,7 @@ public class AdminBean implements Serializable {
                 entrepriseSelectionnee = null;
                 showDetail = false;
             }
+            chargerStats();
         } catch (Exception ex) {
             message = "Erreur suppression : " + ex.getMessage();
             messageErreur = true;
@@ -169,14 +195,18 @@ public class AdminBean implements Serializable {
         return null;
     }
 
-    // ── Effacer message (auto-dismiss) ────────────────────────────
+    // ─────────────────────────────────────────────────────────────
+    // AUTO-DISMISS
+    // ─────────────────────────────────────────────────────────────
     public String clearMessage() {
         message = null;
         messageErreur = false;
         return null;
     }
 
-    // ── Validation ────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────────
+    // VALIDATION
+    // ─────────────────────────────────────────────────────────────
     private boolean valider() {
         if (nom == null || nom.trim().isEmpty()) {
             message = "Le nom de l'entreprise est obligatoire.";
@@ -196,28 +226,43 @@ public class AdminBean implements Serializable {
     private void resetFormulaire() {
         nom = ""; siret = ""; siren = ""; email = "";
         telephone = ""; adresse = ""; secteurActivite = "";
+        maxEmployes = null;
         selectedId = null;
     }
 
-    // ── Getters & Setters ─────────────────────────────────────────
-    public String getNom()                            { return nom; }
-    public void setNom(String v)                      { this.nom = v; }
-    public String getSiret()                          { return siret; }
-    public void setSiret(String v)                    { this.siret = v; }
-    public String getSiren()                          { return siren; }
-    public void setSiren(String v)                    { this.siren = v; }
-    public String getEmail()                          { return email; }
-    public void setEmail(String v)                    { this.email = v; }
-    public String getTelephone()                      { return telephone; }
-    public void setTelephone(String v)                { this.telephone = v; }
-    public String getAdresse()                        { return adresse; }
-    public void setAdresse(String v)                  { this.adresse = v; }
-    public String getSecteurActivite()                { return secteurActivite; }
-    public void setSecteurActivite(String v)          { this.secteurActivite = v; }
-    public String getMessage()                        { return message; }
-    public boolean isMessageErreur()                  { return messageErreur; }
-    public boolean isShowForm()                       { return showForm; }
-    public boolean isModeEdition()                    { return modeEdition; }
-    public Entreprise getEntrepriseSelectionnee()     { return entrepriseSelectionnee; }
-    public boolean isShowDetail()                     { return showDetail; }
+    // ─────────────────────────────────────────────────────────────
+    // GETTERS & SETTERS
+    // ─────────────────────────────────────────────────────────────
+    public String getNom()                             { return nom; }
+    public void setNom(String v)                       { this.nom = v; }
+    public String getSiret()                           { return siret; }
+    public void setSiret(String v)                     { this.siret = v; }
+    public String getSiren()                           { return siren; }
+    public void setSiren(String v)                     { this.siren = v; }
+    public String getEmail()                           { return email; }
+    public void setEmail(String v)                     { this.email = v; }
+    public String getTelephone()                       { return telephone; }
+    public void setTelephone(String v)                 { this.telephone = v; }
+    public String getAdresse()                         { return adresse; }
+    public void setAdresse(String v)                   { this.adresse = v; }
+    public String getSecteurActivite()                 { return secteurActivite; }
+    public void setSecteurActivite(String v)           { this.secteurActivite = v; }
+    public Integer getMaxEmployes()                    { return maxEmployes; }
+    public void setMaxEmployes(Integer v)              { this.maxEmployes = v; }
+
+    public String  getMessage()                        { return message; }
+    public boolean isMessageErreur()                   { return messageErreur; }
+    public boolean isShowForm()                        { return showForm; }
+    public boolean isModeEdition()                     { return modeEdition; }
+    public Entreprise getEntrepriseSelectionnee()      { return entrepriseSelectionnee; }
+    public boolean isShowDetail()                      { return showDetail; }
+
+    // Stats
+    public Long   getNbEntreprises()                   { return nbEntreprises; }
+    public Long   getNbEmployes()                      { return nbEmployes; }
+    public Long   getNbTransactionsMois()              { return nbTransactionsMois; }
+    public Double getVolumeMois()                      { return volumeMois; }
+    public Double getVolumeTotal()                     { return volumeTotal; }
+    public Double getTauxSucces()                      { return tauxSucces; }
+    public List<Object[]> getTopEntreprises()          { return topEntreprises; }
 }

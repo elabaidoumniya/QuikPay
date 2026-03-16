@@ -8,79 +8,91 @@
 
 <ui:composition template="layout-rh.xhtml">
 
-    <ui:define name="title">
-        Dashboard RH - QuikPay
-    </ui:define>
+    <ui:define name="title">Dashboard RH — QuikPay</ui:define>
 
     <ui:define name="content">
+
         <div class="page-header">
             <div>
                 <h1>Dashboard <span>RH</span></h1>
                 <p class="page-subtitle">Gestion des employés et des contrats</p>
             </div>
-            <div style="display: flex; gap: 10px;">
-                <h:form style="margin:0;">
-                    <h:commandButton value="🔄 Rafraîchir"
-                                     action="#{dashboardRhBean.rafraichir}"
-                                     styleClass="btn btn-outline">
-                        <f:ajax render="@form"/>
-                    </h:commandButton>
-                </h:form>
+            <div style="display:flex;gap:10px;">
+
                 <a href="#{request.contextPath}/rh/employes.xhtml" class="btn btn-gold">+ Nouvel employé</a>
             </div>
         </div>
 
-        <!-- Stats -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">Employés actifs</div>
-                <div class="stat-value gold">#{dashboardRhBean.employesActifs}</div>
-                <div class="stat-icon">👤</div>
+        <!-- ─── Stats ─────────────────────────────────────────────── -->
+        <h:panelGroup id="statsPanel" layout="block">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Employés actifs</div>
+                    <div class="stat-value gold">#{dashboardRhBean.employesActifs}</div>
+                    <div class="stat-icon">👤</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Contrats actifs</div>
+                    <div class="stat-value teal">#{dashboardRhBean.contratsActifs}</div>
+                    <div class="stat-icon">📄</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Contrats suspendus</div>
+                    <div class="stat-value" style="color:#e67e22;">#{dashboardRhBean.contratsSuspendus}</div>
+                    <div class="stat-icon">⏸</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Comptes en attente</div>
+                    <div class="stat-value red">#{dashboardRhBean.demandesEnAttente}</div>
+                    <div class="stat-icon">⏳</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-label">Contrats actifs</div>
-                <div class="stat-value teal">#{dashboardRhBean.contratsActifs}</div>
-                <div class="stat-icon">📄</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Contrats suspendus</div>
-                <div class="stat-value" style="color:#e67e22;">#{dashboardRhBean.contratsSuspendus}</div>
-                <div class="stat-icon">⏸</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Demandes en attente</div>
-                <div class="stat-value red">#{dashboardRhBean.demandesEnAttente}</div>
-                <div class="stat-icon">⏳</div>
-            </div>
-        </div>
+        </h:panelGroup>
 
+        <!-- ─── Grille principale ──────────────────────────────────── -->
         <div class="dash-grid">
+
             <!-- Derniers employés -->
-            <div class="card card-gold">
+            <h:panelGroup id="derniersPanel" layout="block" styleClass="card card-gold">
                 <div class="card-title">👥 Derniers employés ajoutés</div>
                 <table>
                     <thead>
                     <tr>
                         <th>Nom</th>
                         <th>Poste</th>
+                        <th>Salaire net</th>
                         <th>Statut</th>
                     </tr>
                     </thead>
                     <tbody>
-                    <c:forEach items="#{dashboardRhBean.derniersEmployes}" var="emp" varStatus="status">
+                    <c:forEach items="#{dashboardRhBean.derniersEmployes}" var="emp">
                         <tr>
                             <td class="td-name">#{emp.prenom} #{emp.nom}</td>
                             <td class="td-muted">#{emp.contrat != null ? emp.contrat.poste : '—'}</td>
                             <td>
                                 <c:choose>
-                                    <c:when test="#{emp.contrat != null and emp.contrat.statut == 'ACTIF'}">
+                                    <c:when test="#{emp.contrat != null}">
+                                        <span style="color:var(--gold-light);font-weight:600;">
+                                            #{emp.contrat.salaireNet}
+                                        </span>
+                                        <span class="td-muted"> MAD</span>
+                                    </c:when>
+                                    <c:otherwise><span class="td-muted">—</span></c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="#{emp.contrat != null and emp.contrat.statut.name() == 'ACTIF'}">
                                         <span class="badge badge-actif">ACTIF</span>
                                     </c:when>
-                                    <c:when test="#{emp.contrat != null and emp.contrat.statut == 'SUSPENDU'}">
+                                    <c:when test="#{emp.contrat != null and emp.contrat.statut.name() == 'SUSPENDU'}">
                                         <span class="badge badge-suspendu">SUSPENDU</span>
                                     </c:when>
-                                    <c:otherwise>
+                                    <c:when test="#{emp.contrat != null}">
                                         <span class="badge badge-expire">#{emp.contrat.statut}</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="td-muted">—</span>
                                     </c:otherwise>
                                 </c:choose>
                             </td>
@@ -88,28 +100,47 @@
                     </c:forEach>
                     <c:if test="#{empty dashboardRhBean.derniersEmployes}">
                         <tr>
-                            <td colspan="3" class="td-muted" style="text-align:center;">Aucun employé</td>
+                            <td colspan="4" class="td-muted" style="text-align:center;padding:20px;">
+                                Aucun employé
+                            </td>
                         </tr>
                     </c:if>
                     </tbody>
                 </table>
                 <div style="margin-top:16px;">
-                    <a href="#{request.contextPath}/rh/employes.xhtml" class="btn btn-outline btn-sm">Voir tous les employés →</a>
+                    <a href="#{request.contextPath}/rh/employes.xhtml"
+                       class="btn btn-outline btn-sm">Voir tous les employés →</a>
                 </div>
-            </div>
+            </h:panelGroup>
 
             <!-- Actions rapides -->
             <div class="card">
                 <div class="card-title">⚡ Actions rapides</div>
                 <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
-                    <a href="#{request.contextPath}/rh/employes.xhtml" class="btn btn-gold" style="justify-content:center;">+ Ajouter un employé</a>
-                    <a href="#" class="btn btn-teal" style="justify-content:center;">📄 Gérer les contrats</a>
-                    <a href="#{request.contextPath}/rh/regles.xhtml" class="btn btn-gold" style="justify-content:center;">⚙️ Configurer les règles métier</a>
-                    <a href="#" class="btn btn-amber" style="justify-content:center;">📋 Demandes de retrait</a>
-                    <a href="#" class="btn btn-outline" style="justify-content:center;">📊 Exporter les données</a>
+                    <a href="#{request.contextPath}/rh/employes.xhtml"
+                       class="btn btn-gold" style="justify-content:center;">
+                        👤 Gérer les employés
+                    </a>
+                    <a href="#{request.contextPath}/rh/validation-comptes.xhtml"
+                       class="btn btn-amber" style="justify-content:center;">
+                        🏦 Valider les comptes bancaires
+                        <c:if test="#{dashboardRhBean.demandesEnAttente > 0}">
+                            <span style="background:#e74c3c;color:#fff;border-radius:10px;
+                                         padding:1px 7px;font-size:0.75rem;margin-left:6px;">
+                                #{dashboardRhBean.demandesEnAttente}
+                            </span>
+                        </c:if>
+                    </a>
+                    <a href="#{request.contextPath}/rh/regles.xhtml"
+                       class="btn btn-teal" style="justify-content:center;">
+                        ⚙️ Configurer les règles métier
+                    </a>
+
                 </div>
             </div>
+
         </div>
+
     </ui:define>
 </ui:composition>
 </html>

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:c="jakarta.tags.core">
+
+<ui:composition template="layout-rh.xhtml">
+
+    <ui:define name="title">
+        Validation Comptes Bancaires — QuikPay RH
+    </ui:define>
+
+    <ui:define name="content">
+
+        <div class="page-header">
+            <div>
+                <h1>Comptes <span>Bancaires</span></h1>
+                <p class="page-subtitle">Validation et gestion des comptes bancaires des employés</p>
+            </div>
+        </div>
+
+        <!-- ─── Stats ─────────────────────────────────────────────── -->
+        <h:form id="mainForm">
+
+            <h:panelGroup id="statsPanel" layout="block">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">En attente</div>
+                        <div class="stat-value red">#{validationCompteBancaireBean.nbEnAttente}</div>
+                        <div class="stat-icon">⏳</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Comptes validés</div>
+                        <div class="stat-value teal">#{validationCompteBancaireBean.nbValides}</div>
+                        <div class="stat-icon">✅</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Comptes rejetés</div>
+                        <div class="stat-value" style="color:#e74c3c;">#{validationCompteBancaireBean.nbRejetes}</div>
+                        <div class="stat-icon">🚫</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total comptes</div>
+                        <div class="stat-value gold">#{validationCompteBancaireBean.nbTotal}</div>
+                        <div class="stat-icon">🏦</div>
+                    </div>
+                </div>
+            </h:panelGroup>
+
+            <!-- ─── Message feedback ───────────────────────────────── -->
+            <h:panelGroup id="msgPanel" layout="block">
+                <h:panelGroup rendered="#{not empty validationCompteBancaireBean.message}" layout="block">
+                    <h:panelGroup rendered="#{!validationCompteBancaireBean.messageErreur}" layout="block">
+                        <div class="alert alert-success alert-rh-dismiss" style="margin-bottom:16px;">
+                            ✓ <h:outputText value="#{validationCompteBancaireBean.message}"/>
+                        </div>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{validationCompteBancaireBean.messageErreur}" layout="block">
+                        <div class="alert alert-error alert-rh-dismiss" style="margin-bottom:16px;">
+                            ⚠ <h:outputText value="#{validationCompteBancaireBean.message}"/>
+                        </div>
+                    </h:panelGroup>
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <!-- Bouton caché pour effacer le message après 3s -->
+            <h:commandButton id="clearMsgRhBtn"
+                             style="display:none"
+                             action="#{validationCompteBancaireBean.clearMessage}">
+                <f:ajax execute="@this" render="msgPanel"/>
+            </h:commandButton>
+
+            <!-- ─── Tableau ────────────────────────────────────────── -->
+            <div class="table-panel">
+                <div class="table-header">
+                    <span class="table-header-title">📋 Tous les comptes bancaires</span>
+                    <span class="table-header-count">
+                        <h:outputText value="#{validationCompteBancaireBean.comptesFiltres.size()}"/> comptes
+                    </span>
+                </div>
+
+                <h:panelGroup id="tablePanel" layout="block">
+
+                    <h:panelGroup rendered="#{empty validationCompteBancaireBean.comptesFiltres}" layout="block">
+                        <div class="empty-state">
+                            Aucun compte bancaire.<br/>
+                            <small style="color:var(--white-muted);">Les demandes des employés apparaîtront ici.</small>
+                        </div>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{not empty validationCompteBancaireBean.comptesFiltres}" layout="block">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Employé</th>
+                                <th>Banque / IBAN</th>
+                                <th>BIC / SWIFT</th>
+                                <th>Titulaire</th>
+                                <th>Date soumission</th>
+                                <th>Statut</th>
+                                <th>Principal</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <c:forEach items="#{validationCompteBancaireBean.comptesFiltres}" var="compte">
+                                <tr>
+                                    <td>
+                                        <span class="td-name">#{compte.employe.prenom} #{compte.employe.nom}</span><br/>
+                                        <span class="td-muted">#{compte.employe.email}</span>
+                                    </td>
+                                    <td>
+                                        <span style="font-weight:600;color:var(--gold-light);">#{compte.nomBanque}</span><br/>
+                                        <span class="td-muted" style="font-family:monospace;font-size:0.78rem;">#{compte.iban}</span>
+                                    </td>
+                                    <td><span style="font-family:monospace;">#{compte.bicSwift}</span></td>
+                                    <td>#{compte.titulaire}</td>
+                                    <td><span class="td-muted">#{compte.dateCreation}</span></td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="#{!compte.estValide and !compte.estRejete}">
+                                                <span class="badge" style="background:rgba(230,126,34,0.15);color:#e67e22;border:1px solid rgba(230,126,34,0.3);">EN ATTENTE</span>
+                                            </c:when>
+                                            <c:when test="#{compte.estValide}">
+                                                <span class="badge badge-actif">VALIDÉ</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="badge badge-expire">REJETÉ</span>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="#{compte.estPrincipal}">
+                                                <span class="badge badge-actif">⭐ OUI</span>
+                                            </c:when>
+                                            <c:otherwise><span class="td-muted">—</span></c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <div class="td-actions">
+
+                                            <!-- VALIDER : visible si pas encore validé -->
+                                            <h:commandButton
+                                                    value="✓ Valider"
+                                                    styleClass="btn btn-teal btn-sm"
+                                                    rendered="#{!compte.estValide and !compte.estRejete}"
+                                                    action="#{validationCompteBancaireBean.valider(compte.id)}">
+                                                <f:ajax execute="@form"
+                                                        render="tablePanel statsPanel msgPanel"/>
+                                            </h:commandButton>
+
+                                            <!-- REJETER : visible si pas encore rejeté -->
+                                            <h:commandButton
+                                                    value="✗ Rejeter"
+                                                    styleClass="btn btn-red btn-sm"
+                                                    rendered="#{!compte.estRejete}"
+                                                    action="#{validationCompteBancaireBean.rejeter(compte.id)}">
+                                                <f:ajax execute="@form"
+                                                        render="tablePanel statsPanel msgPanel"/>
+                                            </h:commandButton>
+
+                                            <!-- DÉFINIR PRINCIPAL -->
+                                            <h:commandButton
+                                                    value="⭐ Principal"
+                                                    styleClass="btn btn-gold btn-sm"
+                                                    rendered="#{compte.estValide and !compte.estPrincipal}"
+                                                    action="#{validationCompteBancaireBean.definirPrincipal(compte.id)}">
+                                                <f:ajax execute="@form"
+                                                        render="tablePanel statsPanel msgPanel"/>
+                                            </h:commandButton>
+
+
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                            </tbody>
+                        </table>
+                    </h:panelGroup>
+
+                </h:panelGroup>
+            </div>
+
+        </h:form>
+
+        <!-- Script auto-dismiss messages après 3s -->
+        <script type="text/javascript">
+            var _rhMsgTimer = null;
+
+            function startRhDismiss() {
+                if (_rhMsgTimer) clearTimeout(_rhMsgTimer);
+                _rhMsgTimer = setTimeout(function () {
+                    var btn = document.getElementById('mainForm:clearMsgRhBtn');
+                    if (btn) btn.click();
+                }, 3000);
+            }
+
+            // Déclencher après chaque réponse Ajax
+            if (typeof jsf !== 'undefined') {
+                jsf.ajax.addOnEvent(function (data) {
+                    if (data.status === 'success') startRhDismiss();
+                });
+            }
+            // Au chargement si message déjà présent
+            window.addEventListener('load', function () {
+                var msg = document.querySelector('.alert-rh-dismiss');
+                if (msg) startRhDismiss();
+            });
+        </script>
+
+    </ui:define>
+</ui:composition>
+</html>
+
