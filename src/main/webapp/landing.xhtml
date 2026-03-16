@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuikPay - Accès au salaire en temps réel</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=DM+Sans:wght@300;400;500;600&amp;display=swap');
+
+        :root {
+            --black:      #0a0a0a;
+            --black-2:    #111111;
+            --black-3:    #1a1a1a;
+            --black-4:    #222222;
+            --black-5:    #2d2d2d;
+            --gold:       #c9a84c;
+            --gold-light: #e8c97a;
+            --gold-dark:  #9a7a2e;
+            --gold-pale:  #f5e9c8;
+            --gold-glow:  rgba(201,168,76,0.18);
+            --white:      #ffffff;
+            --white-2:    #f5f5f0;
+            --white-3:    #e8e8e0;
+            --white-muted:#a8a89a;
+            --border:     rgba(201,168,76,0.2);
+            --border-2:   rgba(255,255,255,0.08);
+            --shadow:     0 8px 32px rgba(0,0,0,0.6);
+            --shadow-gold:0 4px 24px rgba(201,168,76,0.25);
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body:    'DM Sans', 'Segoe UI', sans-serif;
+            --radius:    10px;
+            --radius-lg: 16px;
+            --transition: 0.22s cubic-bezier(.4,0,.2,1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            background: var(--black);
+            color: var(--white);
+            font-family: var(--font-body);
+            font-size: 15px;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--black-2);
+            border-bottom: 1px solid var(--border);
+            padding: 0 36px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+        .topbar-logo {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+        .topbar-logo span { color: var(--white); }
+        .topbar-spacer { flex: 1; }
+        .topbar-nav { display: flex; gap: 4px; align-items: center; }
+        .topbar-nav a {
+            color: var(--white-muted);
+            text-decoration: none;
+            font-size: 0.84rem;
+            padding: 6px 14px;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+        .topbar-nav a:hover {
+            color: var(--gold);
+            border-color: var(--border);
+            background: var(--gold-glow);
+        }
+        .topbar-user {
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .page-wrap { max-width: 1240px; margin: 0 auto; padding: 36px 28px; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 10px 22px;
+            border-radius: var(--radius);
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+            color: var(--black);
+            box-shadow: 0 2px 12px rgba(201,168,76,0.3);
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            box-shadow: 0 4px 20px rgba(201,168,76,0.5);
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--white-muted);
+            border: 1px solid var(--border-2);
+        }
+        .btn-outline:hover { color: var(--white); border-color: var(--border); background: var(--black-4); }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+        /* Landing specific styles */
+        /* Landing specific styles - CORRIGÉ */
+        .landing-hero {
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            width: 100%;
+        }
+        .landing-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: radial-gradient(circle at 70% 30%, rgba(201,168,76,0.15) 0%, transparent 50%),
+            radial-gradient(circle at 30% 70%, rgba(201,168,76,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .landing-hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        .landing-hero h1 {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            color: var(--white);
+        }
+        .landing-hero h1 span {
+            color: var(--gold);
+            display: block;
+        }
+        .landing-hero p {
+            font-size: 1.1rem;
+            color: var(--white-muted);
+            max-width: 600px;
+            margin: 0 auto 32px auto;
+            line-height: 1.6;
+        }
+        .landing-hero-stats {
+            display: flex;
+            gap: 50px;
+            margin-top: 32px;
+            justify-content: center;
+        }
+        .hero-stat-item {
+            text-align: center;
+        }
+        .hero-stat-value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+        .hero-stat-label {
+            font-size: 0.8rem;
+            color: var(--white-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+        }
+
+        .landing-section {
+            padding: 70px 0;
+            border-bottom: 1px solid var(--border-2);
+        }
+        .landing-section:last-child { border-bottom: none; }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .section-title span { color: var(--gold); }
+        .section-subtitle {
+            text-align: center;
+            color: var(--white-muted);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto 40px auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .feature-card {
+            background: var(--black-2);
+            border: 1px solid var(--border-2);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            transition: var(--transition);
+            text-align: center;
+        }
+        .feature-card:hover {
+            border-color: var(--border);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-gold);
+        }
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gold-glow);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+            font-size: 1.8rem;
+            color: var(--gold);
+        }
+        .feature-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+        .feature-card p {
+            color: var(--white-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .how-it-works {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .step-card { text-align: center; }
+        .step-number {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--gold-dark);
+            opacity: 0.2;
+            line-height: 1;
+            margin-bottom: -15px;
+        }
+        .step-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+        .step-card p {
+            color: var(--white-muted);
+            font-size: 0.9rem;
+            max-width: 250px;
+            margin: 0 auto;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, var(--black-3) 0%, #1e1a0e 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 50px 40px;
+            text-align: center;
+        }
+        .cta-section h2 {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            color: var(--white);
+            margin-bottom: 15px;
+        }
+        .cta-section p {
+            color: var(--white-muted);
+            font-size: 1rem;
+            max-width: 500px;
+            margin: 0 auto 25px auto;
+        }
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .footer {
+            padding: 50px 0 20px;
+            border-top: 1px solid var(--border-2);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+        .footer-logo span { color: var(--gold); }
+        .footer-about {
+            color: var(--white-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .footer-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--white);
+            margin-bottom: 15px;
+        }
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+        .footer-links li { margin-bottom: 8px; }
+        .footer-links a {
+            color: var(--white-muted);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+        .footer-links a:hover { color: var(--gold); }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-2);
+            color: var(--white-muted);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 900px) {
+            .features-grid,
+            .how-it-works,
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 600px) {
+            .features-grid,
+            .how-it-works,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .cta-buttons { flex-direction: column; }
+        }
+    </style>
+</h:head>
+
+<h:body>
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <a href="#" class="topbar-logo">Quik<span>Pay</span></a>
+        <div class="topbar-spacer"></div>
+        <div class="topbar-nav">
+            <a href="#features">Fonctionnalités</a>
+            <a href="#how">Comment ça marche</a>
+        </div>
+        <div class="topbar-user">
+            <a href="login.xhtml" class="btn btn-gold btn-sm">Se connecter</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="page-wrap">
+        <div class="landing-hero">
+            <div class="landing-hero-content">
+                <h1>
+                    Accédez à votre salaire
+                    <span>en temps réel</span>
+                </h1>
+                <p>
+                    Plus besoin d'attendre la fin du mois. QuikPay vous permet de
+                    visualiser et de retirer instantanément le salaire que vous avez
+                    déjà gagné.
+                </p>
+                <div>
+                    <a href="login.xhtml" class="btn btn-gold" style="font-size: 1.1rem; padding: 14px 36px;">
+                        Accéder à mon espace
+                    </a>
+                </div>
+                <div class="landing-hero-stats">
+                    <div class="hero-stat-item">
+                        <div class="hero-stat-value">24/7</div>
+                        <div class="hero-stat-label">Accès permanent</div>
+                    </div>
+                    <div class="hero-stat-item">
+                        <div class="hero-stat-value">0</div>
+                        <div class="hero-stat-label">Frais cachés</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Problématique Section -->
+    <div class="landing-section">
+        <div class="page-wrap">
+            <h2 class="section-title">
+                Le <span>"Financial Gap"</span>
+            </h2>
+            <p class="section-subtitle">
+                Le décalage entre votre travail et votre paie
+            </p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 30px;">
+                <div class="feature-card" style="text-align: left;">
+                    <h3 style="color: var(--gold); margin-bottom: 10px;">Le stress financier</h3>
+                    <p>Une grande partie des salariés vit dans l'angoisse de la fin de mois, ce qui impacte directement leur concentration et leur productivité au travail.</p>
+                </div>
+                <div class="feature-card" style="text-align: left;">
+                    <h3 style="color: var(--gold); margin-bottom: 10px;">Le piège de la dette</h3>
+                    <p>Pour combler un manque de liquidités immédiat, beaucoup se tournent vers des découverts bancaires coûteux ou des micro-crédits à taux usuriers.</p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px; padding: 25px; background: var(--black-3); border-radius: var(--radius-lg); border: 1px solid var(--border);">
+                <p style="font-size: 1.1rem; font-style: italic; color: var(--white-2);">
+                    "Si un employé a déjà travaillé 10 jours dans le mois, il a techniquement acquis un tiers de son salaire."
+                </p>
+                <p style="color: var(--gold); margin-top: 10px; font-weight: 600;">— Concept EWA (Earned Wage Access)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notre Solution -->
+    <div id="features" class="landing-section">
+        <div class="page-wrap">
+            <h2 class="section-title">
+                Notre <span>solution</span>
+            </h2>
+            <p class="section-subtitle">
+                QuikPay : le pont entre votre travail et vos besoins immédiats
+            </p>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Tableau de bord en direct</h3>
+                    <p>Visualisez en temps réel le salaire net accumulé depuis le début du mois.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💸</div>
+                    <h3>Retrait instantané</h3>
+                    <p>Débloquez une partie de votre salaire immédiatement, sans attendre la fin du mois.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📜</div>
+                    <h3>Historique des transactions</h3>
+                    <p>Consultez tous vos retraits avec dates, montants et statuts.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏦</div>
+                    <h3>Gestion bancaire</h3>
+                    <p>Ajoutez et gérez vos coordonnées bancaires (RIB/IBAN) en toute sécurité.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚙️</div>
+                    <h3>Règles personnalisables</h3>
+                    <p>Pour les RH : plafonds, pourcentages et fréquence de retrait adaptés à votre entreprise.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Gestion du personnel</h3>
+                    <p>Pour les RH : gestion complète des employés et de leurs contrats.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Les acteurs -->
+    <div class="landing-section">
+        <div class="page-wrap">
+            <h2 class="section-title">
+                Les <span>acteurs</span> du système
+            </h2>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: 30px;">
+                <div class="feature-card">
+                    <div class="feature-icon">👤</div>
+                    <h3>L'employé</h3>
+                    <p>Consulte son salaire en temps réel et initie des demandes de retrait vers son compte bancaire.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👔</div>
+                    <h3>Le responsable RH</h3>
+                    <p>Gère les employés, leurs contrats et configure les règles de retrait.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>L'administrateur</h3>
+                    <p>Supervise la plateforme, intègre de nouvelles entreprises et surveille les transactions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comment ça marche -->
+    <div id="how" class="landing-section">
+        <div class="page-wrap">
+            <h2 class="section-title">
+                Comment ça <span>marche</span> ?
+            </h2>
+
+            <div class="how-it-works">
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <h4>Connexion</h4>
+                    <p>Authentification sécurisée par identifiant et mot de passe.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <h4>Visualisation</h4>
+                    <p>Consultez le montant disponible calculé au prorata de vos jours travaillés.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <h4>Retrait</h4>
+                    <p>Saisissez le montant à débloquer (vérification automatique des plafonds).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="landing-section">
+        <div class="page-wrap">
+            <div class="cta-section">
+                <h2>Prêt à rejoindre QuikPay ?</h2>
+                <p>Accédez à votre espace dès maintenant</p>
+                <div class="cta-buttons">
+                    <a href="login.xhtml" class="btn btn-gold" style="font-size: 1.1rem; padding: 14px 36px;">
+                        Se connecter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="page-wrap">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-logo">Quik<span>Pay</span></div>
+                    <p class="footer-about">
+                        Solution innovante d'Accès au Salaire Gagné (EWA) pour employés et entreprises.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Solution</h4>
+                    <ul class="footer-links">
+                        <li><a href="#features">Fonctionnalités</a></li>
+                        <li><a href="#how">Comment ça marche</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Entreprise</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">À propos</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Légal</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">CGU</a></li>
+                        <li><a href="#">Confidentialité</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 QuikPay. Tous droits réservés.
+            </div>
+        </div>
+    </div>
+
+</h:body>
+</html>
