@@ -1,0 +1,226 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/template.xhtml">
+
+    <ui:define name="pageTitle">Historique des Transactions</ui:define>
+    <ui:param name="currentPage" value="historique"/>
+
+    <ui:define name="content">
+
+        <!-- Chart.js -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <h:form id="historiqueForm">
+
+            <!-- ───────── Titre ───────── -->
+            <div style="margin-bottom:25px;">
+                <h2 style="color:white; font-size:1.5rem; font-weight:bold;">
+                    Mon Historique de Transactions
+                </h2>
+            </div>
+
+            <!-- ───────── Filtres + Résumé ───────── -->
+            <div style="display:flex; gap:20px; margin-bottom:25px; align-items:flex-start;">
+
+                <!-- ───────── Bloc gauche ───────── -->
+                <div style="flex:1;">
+
+                    <!-- Filtres -->
+                    <div style="display:flex; gap:15px; margin-bottom:20px; align-items:flex-end;">
+
+                        <!-- Navigation mois -->
+                        <div style="display:flex; align-items:center; gap:8px; background:#111111; border-radius:8px; padding:8px 14px; box-shadow:0 4px 20px rgba(0,0,0,0.4); border:1px solid #2a2a2a;">
+
+                            <p:commandButton icon="pi pi-chevron-left"
+                                             action="#{historiqueBean.moisPrecedent}"
+                                             update="historiqueForm"
+                                             process="@this"
+                                             style="background:transparent;border:none;"/>
+
+                            <span style="font-weight:bold; min-width:130px; text-align:center;">
+                                <h:outputText value="#{historiqueBean.moisAnnee}"/>
+                            </span>
+
+                            <p:commandButton icon="pi pi-chevron-right"
+                                             action="#{historiqueBean.moisSuivant}"
+                                             update="historiqueForm"
+                                             process="@this"
+                                             disabled="#{historiqueBean.moisCourant}"
+                                             style="background:transparent;border:none;"/>
+                        </div>
+
+                        <!-- Filtre Statut -->
+                        <div>
+                            <p:outputLabel value="Statut"
+                                           style="display:block;font-size:0.8rem;color:#b0b0b0;margin-bottom:4px;"/>
+
+                            <p:selectOneMenu value="#{historiqueBean.statutSelectionne}" style="min-width:160px">
+
+                                <f:selectItem itemValue="TOUS" itemLabel="Tous les statuts"/>
+                                <f:selectItem itemValue="TRANSFERE" itemLabel="Transféré"/>
+                                <f:selectItem itemValue="EN_ATTENTE" itemLabel="En attente"/>
+                                <f:selectItem itemValue="VALIDEE" itemLabel="Validé"/>
+                                <f:selectItem itemValue="ECHOUE" itemLabel="Échoué"/>
+                                <f:selectItem itemValue="REJETE" itemLabel="Rejeté"/>
+
+                                <p:ajax event="change"
+                                        listener="#{historiqueBean.chargerDonnees}"
+                                        update="tablePanel resumeMois chartPanel"/>
+                            </p:selectOneMenu>
+                        </div>
+
+                    </div>
+
+                    <!-- ───────── Graphique ───────── -->
+                    <p:outputPanel id="chartPanel">
+
+                        <div style="background:#111111;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+
+                            <div style="color:#b0b0b0;font-size:0.85rem;margin-bottom:15px;font-weight:bold;">
+                                Tendance Mensuelle
+                            </div>
+
+                            <div style="position:relative;height:160px;">
+                                <canvas id="tendanceChart"></canvas>
+                            </div>
+
+                            <h:outputScript target="body">
+                                var labels = #{historiqueBean.chartLabels};
+                                var dataValues = #{historiqueBean.chartValeurs};
+
+                                var existing = Chart.getChart("tendanceChart");
+                                if(existing){
+                                existing.destroy();
+                                }
+
+                                var ctx = document.getElementById('tendanceChart');
+
+                                new Chart(ctx, {
+                                type: 'line',
+                                data: {
+                                labels: labels,
+                                datasets: [{
+                                data: dataValues,
+                                borderColor: '#D4AF37',
+                                backgroundColor: 'rgba(212,175,55,0.15)',
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 3
+                                }]
+                                },
+                                options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                legend: { display:false }
+                                },
+                                scales: {
+                                x: { grid:{display:false}},
+                                y: { beginAtZero:true }
+                                }
+                                }
+                                });
+                            </h:outputScript>
+
+                        </div>
+
+                    </p:outputPanel>
+
+                    <!-- ───────── Tableau ───────── -->
+                    <p:outputPanel id="tablePanel">
+
+                        <div style="background:#111111;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.4);overflow:hidden;">
+
+                            <p:dataTable value="#{historiqueBean.transactions}"
+                                         var="t"
+                                         paginator="true"
+                                         rows="5"
+                                         stripedRows="true"
+                                         emptyMessage="Aucune transaction trouvée.">
+
+                                <p:column headerText="Date">
+                                    <h:outputText value="#{t.dateDemande}">
+                                        <f:convertDateTime pattern="dd MMM yyyy"
+                                                           type="localDateTime"
+                                                           locale="fr"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="Description">
+                                    <h:outputText value="Demande de retrait (ID #{t.id})"/>
+                                </p:column>
+
+                                <p:column headerText="Compte Bancaire">
+                                    <h:outputText value="#{t.compteBancaire.displayCompte}"/>
+                                </p:column>
+
+                                <p:column headerText="Montant">
+                                    <h:outputText value="#{t.montant}">
+                                        <f:convertNumber type="currency"
+                                                         currencySymbol=" DH"
+                                                         maxFractionDigits="2"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="Statut">
+                                    <p:tag value="#{t.statut}"
+                                           severity="#{t.statut == 'TRANSFERE' ? 'success' :
+                                                       t.statut == 'VALIDEE' ? 'info' :
+                                                       t.statut == 'EN_ATTENTE' ? 'warn' :
+                                                       'danger'}"/>
+                                </p:column>
+
+                            </p:dataTable>
+
+                        </div>
+
+                    </p:outputPanel>
+
+                </div>
+
+                <!-- ───────── Résumé ───────── -->
+                <p:outputPanel id="resumeMois" style="width:220px;">
+
+                    <div style="background:#111111;border-radius:12px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+
+                        <div style="font-weight:bold;margin-bottom:20px;border-bottom:2px solid #D4AF37;padding-bottom:10px;color:white;">
+                            Résumé du Mois (<h:outputText value="#{historiqueBean.moisAnnee}"/>)
+                        </div>
+
+                        <div style="margin-bottom:20px;">
+                            <div style="color:#b0b0b0;font-size:0.8rem;">Total Retraits</div>
+                            <h:outputText value="#{historiqueBean.totalRetraits}" style="color:white;">
+                                <f:convertNumber type="currency"
+                                                 currencySymbol=" DH"
+                                                 maxFractionDigits="2"/>
+                            </h:outputText>
+                        </div>
+
+                        <div style="margin-bottom:20px;">
+                            <div style="color:#b0b0b0;font-size:0.8rem;">Retraits en Attente</div>
+                            <h:outputText value="#{historiqueBean.nbEnAttente}" style="color:white;"/>
+                        </div>
+
+                        <div>
+                            <div style="color:#b0b0b0;font-size:0.8rem;">Frais de Service</div>
+                            <h:outputText value="#{historiqueBean.fraisService}" style="color:white;">
+                                <f:convertNumber type="currency"
+                                                 currencySymbol=" DH"
+                                                 maxFractionDigits="2"/>
+                            </h:outputText>
+                        </div>
+
+                    </div>
+
+                </p:outputPanel>
+
+            </div>
+
+        </h:form>
+
+    </ui:define>
+
+</ui:composition>

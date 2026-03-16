@@ -10,7 +10,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "employes")
-@DiscriminatorValue("EMPLOYE")
+@PrimaryKeyJoinColumn(name = "id")
 public class Employe extends Utilisateur implements Serializable {
 
     private static final long serialVersionUID = 1L;

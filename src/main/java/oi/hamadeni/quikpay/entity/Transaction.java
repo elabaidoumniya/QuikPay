@@ -33,7 +33,7 @@ public class Transaction implements Serializable {
     private StatutTransaction statut;
 
     // ─── Relation ManyToOne → CompteBancaire ─────────────────────
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "compte_bancaire_id", nullable = false)
     private CompteBancaire compteBancaire;
 
