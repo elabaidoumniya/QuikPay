@@ -1,0 +1,94 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/template.xhtml">
+
+    <!-- Définit le titre de la page -->
+    <ui:define name="pageTitle">
+        Tableau de Bord
+    </ui:define>
+
+    <!-- Contenu principal -->
+    <ui:define name="content">
+        <!-- ─── Cartes Salaire ───────────────────────────────────── -->
+        <p:panelGrid columns="3" style="width:100%; margin-top:20px;">
+
+            <p:panel header="Salaire Net" style="text-align:center;">
+                <h:outputText value="#{dashboardEmployeBean.salaireNet}">
+                    <f:convertNumber maxFractionDigits="2"
+                                     groupingUsed="true"
+                                     currencySymbol=" DH"
+                                     type="currency"/>
+                </h:outputText>
+            </p:panel>
+
+            <p:panel header="Salaire Gagné" style="text-align:center;">
+                <h:outputText value="#{dashboardEmployeBean.salaireGagne}">
+                    <f:convertNumber maxFractionDigits="2"
+                                     groupingUsed="true"
+                                     currencySymbol=" DH"
+                                     type="currency"/>
+                </h:outputText>
+            </p:panel>
+
+            <p:panel header="Salaire Retirable" style="text-align:center;">
+                <h:outputText value="#{dashboardEmployeBean.salaireRetirable}">
+                    <f:convertNumber maxFractionDigits="2"
+                                     groupingUsed="true"
+                                     currencySymbol=" DH"
+                                     type="currency"/>
+                </h:outputText>
+                <br/><br/>
+                <p:tag value="#{dashboardEmployeBean.nbRetraitsRestants} retrait(s) restant(s)"
+                       severity="#{dashboardEmployeBean.nbRetraitsRestants == 0 ? 'danger' : 'success'}"/>
+            </p:panel>
+
+        </p:panelGrid>
+
+        <!-- ─── Tableau dernières transactions ───────────────────── -->
+        <p:panel header="Dernières Transactions" style="margin-top:20px;">
+            <p:dataTable value="#{dashboardEmployeBean.dernieresTransactions}"
+                         var="t"
+                         emptyMessage="Aucune transaction trouvée"
+                         stripedRows="true"
+                         style="width:100%">
+
+                <p:column headerText="Date demande">
+                    <h:outputText value="#{t.dateDemande}">
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"
+                                           type="localDateTime"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Date effective">
+                    <h:outputText value="#{t.dateEffective}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"
+                                           type="localDate"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Montant">
+                    <h:outputText value="#{t.montant}">
+                        <f:convertNumber maxFractionDigits="2"
+                                         currencySymbol=" DH"
+                                         type="currency"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Statut">
+                    <p:tag value="#{t.statut}"
+                           severity="#{t.statut == 'VALIDEE'    ? 'success' :
+                       t.statut == 'EN_ATTENTE' ? 'warning' :
+                       t.statut == 'TRANSFERE'  ? 'info' :
+                       t.statut == 'ECHOUE'     ? 'danger' :
+                       t.statut == 'REJETEE'    ? 'danger' :
+                       t.statut == 'ANNULEE'    ? 'secondary' :
+                       'info'}"/>
+                </p:column>
+            </p:dataTable>
+        </p:panel>
+    </ui:define>
+
+</ui:composition>

@@ -1,0 +1,244 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/template.xhtml">
+
+    <ui:define name="pageTitle">Mes Comptes Bancaires</ui:define>
+    <ui:param name="currentPage" value="compte"/>
+
+    <ui:define name="content">
+
+        <h:form id="compteForm">
+
+            <p:messages id="messages" showDetail="true" closable="true"
+                        style="margin-bottom:20px;"/>
+
+            <div style="display:flex;justify-content:space-between;
+                        align-items:center;margin-bottom:25px;">
+                <h2 style="color:white;font-size:1.5rem;
+                           font-weight:bold;margin:0;">
+                    Mes Comptes Bancaires
+                </h2>
+                <p:commandButton value="AJOUTER UN NOUVEAU COMPTE"
+                                 icon="pi pi-plus"
+                                 action="#{compteBancaireBean.toggleFormulaire}"
+                                 update="compteForm"
+                                 process="@this"
+                                 style="background:#D4AF37;border-color:#D4AF37;
+                                        color:#0a0a0a;font-weight:bold;
+                                        padding:10px 20px;border-radius:8px;"/>
+            </div>
+
+            <!-- ───────── Formulaire ajout compte ───────── -->
+            <p:outputPanel rendered="#{compteBancaireBean.afficherFormulaire}"
+                           style="display:block;background:#111111;
+                                  border-radius:12px;padding:25px;
+                                  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+                                  margin-bottom:25px;
+                                  border-left:4px solid #D4AF37;">
+
+                <h3 style="margin-top:0;color:white;
+                           border-bottom:2px solid #D4AF37;
+                           padding-bottom:10px;margin-bottom:20px;">
+                    <i class="pi pi-plus-circle"/> Nouveau Compte Bancaire
+                </h3>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;
+                            gap:20px;margin-bottom:20px;">
+                    <div>
+                        <p:outputLabel for="nomBanque" value="Nom de la Banque *"
+                                       style="display:block;font-weight:bold;
+                                              color:#b0b0b0;margin-bottom:6px;
+                                              font-size:0.9rem;"/>
+                        <p:inputText id="nomBanque"
+                                     value="#{compteBancaireBean.nouveauNomBanque}"
+                                     required="true"
+                                     requiredMessage="Le nom de la banque est obligatoire."
+                                     placeholder="Ex: Attijariwafa Bank"
+                                     style="width:100%;"/>
+                    </div>
+
+                    <div>
+                        <p:outputLabel for="titulaire" value="Titulaire *"
+                                       style="display:block;font-weight:bold;
+                                              color:#b0b0b0;margin-bottom:6px;
+                                              font-size:0.9rem;"/>
+                        <p:inputText id="titulaire"
+                                     value="#{compteBancaireBean.nouveauTitulaire}"
+                                     required="true"
+                                     requiredMessage="Le titulaire est obligatoire."
+                                     placeholder="Ex: Ahmed Benali"
+                                     style="width:100%;"/>
+                    </div>
+
+                    <div>
+                        <p:outputLabel for="iban" value="IBAN *"
+                                       style="display:block;font-weight:bold;
+                                              color:#b0b0b0;margin-bottom:6px;
+                                              font-size:0.9rem;"/>
+                        <p:inputText id="iban"
+                                     value="#{compteBancaireBean.nouveauIban}"
+                                     required="true"
+                                     requiredMessage="L'IBAN est obligatoire."
+                                     placeholder="Ex: MA64 0000 0000 0000 0000 0000"
+                                     style="width:100%;"/>
+                    </div>
+
+                    <div>
+                        <p:outputLabel for="bic" value="BIC / SWIFT *"
+                                       style="display:block;font-weight:bold;
+                                              color:#b0b0b0;margin-bottom:6px;
+                                              font-size:0.9rem;"/>
+                        <p:inputText id="bic"
+                                     value="#{compteBancaireBean.nouveauBicSwift}"
+                                     required="true"
+                                     requiredMessage="Le BIC est obligatoire."
+                                     placeholder="Ex: ATTWMAMC"
+                                     style="width:100%;"/>
+                    </div>
+                </div>
+
+                <!-- Info validation RH -->
+                <div style="background:#161616;border-radius:8px;
+                            padding:12px 16px;margin-bottom:20px;
+                            border-left:3px solid #D4AF37;
+                            font-size:0.85rem;color:#b0b0b0;">
+                    <i class="pi pi-info-circle"/> Ce compte sera soumis
+                    à la validation du RH avant d'être utilisable.
+                </div>
+
+                <div style="display:flex;gap:10px;">
+                    <p:commandButton value="Soumettre"
+                                     icon="pi pi-check"
+                                     action="#{compteBancaireBean.ajouterCompte}"
+                                     update="compteForm messages"
+                                     process="compteForm"
+                                     style="background:#D4AF37;
+                                            border-color:#D4AF37;
+                                            color:#1e1e1e;font-weight:bold;
+                                            padding:10px 20px;border-radius:8px;"/>
+                    <p:commandButton value="Annuler"
+                                     icon="pi pi-times"
+                                     action="#{compteBancaireBean.toggleFormulaire}"
+                                     update="compteForm"
+                                     process="@this"
+                                     style="background:#2a2a2a;
+                                            border-color:#2a2a2a;
+                                            color:#b0b0b0;padding:10px 20px;
+                                            border-radius:8px;"/>
+                </div>
+
+            </p:outputPanel>
+
+            <!-- ───────── Cartes des comptes ───────── -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);
+                        gap:20px;margin-bottom:25px;">
+
+                <ui:repeat value="#{compteBancaireBean.comptes}" var="c">
+
+                    <div style="background:#111111;border-radius:12px;padding:25px;
+                                box-shadow:0 4px 20px rgba(0,0,0,0.4);
+                                border-top:5px solid;
+                                border-top-color:#{c.estPrincipal ? '#D4AF37' :
+                                                 c.estValide    ? '#28a745' :
+                                                                  '#ffc107'};">
+
+                        <!-- ─── Badge principal ─── -->
+                        <div style="display:flex;justify-content:space-between;
+                                    align-items:center;margin-bottom:15px;">
+                            <span style="font-weight:bold;color:white;">
+                                <h:outputText value="#{c.nomBanque}"/>
+                            </span>
+                            <p:tag value="#{c.estPrincipal ? 'Principal' :
+                                            c.estValide ? 'Validé' :
+                                                          'En attente'}"
+                                   severity="#{c.estPrincipal ? 'info' :
+                                              c.estValide ? 'success' :
+                                                            'warn'}"/>
+                        </div>
+
+                        <!-- ─── Détails du compte ─── -->
+                        <div style="margin-bottom:15px;">
+                            <div style="color:#b0b0b0;font-size:0.8rem;">Titulaire</div>
+                            <div style="font-weight:500;margin-bottom:10px;color:white;">
+                                <h:outputText value="#{c.titulaire}"/>
+                            </div>
+
+                            <div style="color:#b0b0b0;font-size:0.8rem;">IBAN</div>
+                            <div style="font-family:monospace;margin-bottom:10px;color:white;">
+                                <h:outputText value="#{c.iban}"/>
+                            </div>
+
+                            <div style="color:#b0b0b0;font-size:0.8rem;">BIC/SWIFT</div>
+                            <div style="font-family:monospace;color:white;">
+                                <h:outputText value="#{c.bicSwift}"/>
+                            </div>
+                        </div>
+
+                        <!-- ─── Date de création ─── -->
+                        <div style="font-size:0.75rem;color:#b0b0b0;margin-top:10px;">
+                            Créé le <h:outputText value="#{c.dateCreation}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" type="localDate"/>
+                        </h:outputText>
+                        </div>
+
+                        <!-- ─── Actions ─── -->
+                        <div style="display:flex;gap:10px;margin-top:15px;
+                                    border-top:1px solid #2a2a2a;padding-top:15px;">
+
+                            <p:commandButton icon="pi pi-star"
+                                             title="Définir comme compte principal"
+                                             rendered="#{not c.estPrincipal and c.estValide}"
+                                             action="#{compteBancaireBean.definirComPrincipal(c)}"
+                                             update="compteForm"
+                                             process="@this"
+                                             style="background:transparent;border:none;
+                                                    color:#D4AF37;"/>
+
+                            <!-- Supprimer (seulement si pas principal) -->
+                            <p:commandButton icon="pi pi-trash"
+                                             title="Supprimer ce compte"
+                                             rendered="#{not c.estPrincipal}"
+                                             action="#{compteBancaireBean.supprimerCompte(c.id)}"
+                                             update="compteForm"
+                                             process="@this"
+                                             style="background:transparent;border:none;
+                                                    color:#dc3545;"/>
+                        </div>
+
+                    </div>
+
+                </ui:repeat>
+
+            </div>
+
+            <!-- ───────── Message si aucun compte ───────── -->
+            <p:outputPanel rendered="#{empty compteBancaireBean.comptes}">
+                <div style="text-align:center;padding:50px;background:#111111;
+                            border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+                    <i class="pi pi-credit-card" style="font-size:3rem;color:#b0b0b0;"></i>
+                    <h3 style="color:white;">Aucun compte bancaire</h3>
+                    <p style="color:#b0b0b0;">Cliquez sur "Ajouter un nouveau compte" pour commencer.</p>
+                </div>
+            </p:outputPanel>
+
+        </h:form>
+
+        <!-- Styles CSS pour les bordures (optionnel mais plus propre) -->
+        <style>
+            .border-principal {
+                border-top: 5px solid #D4AF37 !important;
+            }
+            .border-valide {
+                border-top: 5px solid #28a745 !important;
+            }
+            .border-en-attente {
+                border-top: 5px solid #ffc107 !important;
+            }
+        </style>
+
+    </ui:define>
+
+</ui:composition>
