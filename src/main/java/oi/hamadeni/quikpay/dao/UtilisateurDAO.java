@@ -20,11 +20,6 @@ public class UtilisateurDAO {
     @PersistenceContext
     private EntityManager em;
 
-    // ─────────────────────────────────────────────────────────────
-    // findByEmail
-    // Stratégie : sous-types concrets (Employe, RH) via JPQL,
-    // Admin via requête native car il n'a pas de sous-table ni d'entité
-    // ─────────────────────────────────────────────────────────────
     public Utilisateur findByEmail(String email) {
 
         // 1. Chercher parmi les Employés
@@ -49,9 +44,6 @@ public class UtilisateurDAO {
                     .getSingleResult();
         } catch (NoResultException ignored) {}
 
-        // 3. Chercher l'Admin via requête native
-        // L'Admin vit uniquement dans la table utilisateurs (pas de sous-table)
-        // On reconstruit un RH temporaire uniquement pour porter le rôle Admin
         try {
             Object[] row = (Object[]) em.createNativeQuery(
                             "SELECT id, email, password, nom, prenom " +
@@ -60,8 +52,6 @@ public class UtilisateurDAO {
                     .setParameter("email", email)
                     .getSingleResult();
 
-            // Utiliser RH comme porteur car c'est le sous-type le plus proche
-            // (même héritage, pas d'attributs supplémentaires nécessaires)
             RH admin = new RH();
             admin.setEmail((String) row[1]);
             admin.setPassword((String) row[2]);
@@ -76,9 +66,6 @@ public class UtilisateurDAO {
         return null;
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // findById
-    // ─────────────────────────────────────────────────────────────
     public Utilisateur findById(Long id) {
         try {
             return em.createQuery(
@@ -99,9 +86,6 @@ public class UtilisateurDAO {
         return null;
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // findAll
-    // ─────────────────────────────────────────────────────────────
     public List<Utilisateur> findAll() {
         List<Utilisateur> result = new ArrayList<>();
         result.addAll(em.createQuery(
@@ -113,9 +97,6 @@ public class UtilisateurDAO {
         return result;
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // findByEntreprise
-    // ─────────────────────────────────────────────────────────────
     public List<Utilisateur> findByEntreprise(Entreprise entreprise) {
         List<Utilisateur> result = new ArrayList<>();
         result.addAll(em.createQuery(
@@ -131,9 +112,6 @@ public class UtilisateurDAO {
         return findById(id);
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // save / delete
-    // ─────────────────────────────────────────────────────────────
     public void save(Utilisateur utilisateur) {
         if (utilisateur.getId() == null) {
             em.persist(utilisateur);
@@ -144,5 +122,8 @@ public class UtilisateurDAO {
 
     public void delete(Utilisateur utilisateur) {
         em.remove(em.contains(utilisateur) ? utilisateur : em.merge(utilisateur));
+    }
+    public Utilisateur update(Utilisateur u) {
+        return em.merge(u);
     }
 }
