@@ -40,9 +40,6 @@ public class EntrepriseDAO {
                 .getSingleResult();
     }
 
-    // ─── Fix : utiliser la table employes directement ─────────────
-    // TYPE(u) cause un NullPointerException avec Hibernate 6 + table-per-class
-    // On passe par la table employes via une jointure native sur l'entité Employe
     public long countEmployes() {
         try {
             return em.createQuery(

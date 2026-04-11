@@ -1,11 +1,7 @@
 package oi.hamadeni.quikpay.entity;
 
-
-
 import jakarta.persistence.*;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "entreprises")
@@ -27,7 +23,7 @@ public class Entreprise implements Serializable {
     @Column(name = "siren", nullable = false, unique = true, length = 9)
     private String siren;
 
-    @Column(name = "email", nullable = false, unique = true, length = 100)
+    @Column(name = "email", nullable = true, unique = true, length = 100)
     private String email;
 
     @Column(name = "telephone", length = 20)
@@ -39,34 +35,13 @@ public class Entreprise implements Serializable {
     @Column(name = "secteur_activite", length = 100)
     private String secteurActivite;
 
-    // ─── Relation OneToMany → Utilisateur ────────────────────────
-    @OneToMany(mappedBy = "entreprise",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.LAZY,
-            orphanRemoval = true)
-    private List<Utilisateur> utilisateurs = new ArrayList<>();
-
-    @OneToOne(mappedBy = "entreprise",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.LAZY,
-            orphanRemoval = true)
-    private RegleEntreprise regleEntreprise;
-
-    // ─── Helper bidirectionnel ────────────────────────────────────
-    public void setRegleEntreprise(RegleEntreprise regle) {
-        this.regleEntreprise = regle;
-        if (regle != null) regle.setEntreprise(this);
-    }
-
-    public RegleEntreprise getRegleEntreprise() { return regleEntreprise; }
-
-    // ─── Constructeurs ───────────────────────────────────────────
+    // ── Constructeurs ─────────────────────────────────────────────
     public Entreprise() {}
 
     public Entreprise(String nom, String siret, String siren,
                       String email, String telephone, String adresse,
                       String siteWeb, String secteurActivite) {
-        this.nom   = nom;
+        this.nom             = nom;
         this.siret           = siret;
         this.siren           = siren;
         this.email           = email;
@@ -75,51 +50,35 @@ public class Entreprise implements Serializable {
         this.secteurActivite = secteurActivite;
     }
 
-    // ─── Helpers bidirectionnels ──────────────────────────────────
-    public void addUtilisateur(Utilisateur utilisateur) {
-        utilisateurs.add(utilisateur);
-        utilisateur.setEntreprise(this);
-    }
+    // ── Getters & Setters ─────────────────────────────────────────
+    public Long getId()                                    { return id; }
 
-    public void removeUtilisateur(Utilisateur utilisateur) {
-        utilisateurs.remove(utilisateur);
-        utilisateur.setEntreprise(null);
-    }
+    public String getNom()                                 { return nom; }
+    public void   setNom(String nom)                       { this.nom = nom; }
 
-    // ─── Getters & Setters ───────────────────────────────────────
-    public Long getId(){ return id; }
+    public String getSiret()                               { return siret; }
+    public void   setSiret(String siret)                   { this.siret = siret; }
 
-    public String getNom() { return nom; }
-    public void setNom(String nom){ this.nom = nom; }
+    public String getSiren()                               { return siren; }
+    public void   setSiren(String siren)                   { this.siren = siren; }
 
-    public String getSiret()  { return siret; }
-    public void setSiret(String siret){ this.siret = siret; }
+    public String getEmail()                               { return email; }
+    public void   setEmail(String email)                   { this.email = email; }
 
-    public String getSiren(){ return siren; }
-    public void setSiren(String siren){ this.siren = siren; }
-
-    public String getEmail(){ return email; }
-    public void setEmail(String email) { this.email = email; }
-
-    public String getTelephone(){ return telephone; }
-    public void setTelephone(String telephone){ this.telephone = telephone; }
+    public String getTelephone()                           { return telephone; }
+    public void   setTelephone(String telephone)           { this.telephone = telephone; }
 
     public String getAdresse()                             { return adresse; }
-    public void setAdresse(String adresse)                 { this.adresse = adresse; }
-    
-    public String getSecteurActivite()                     { return secteurActivite; }
-    public void setSecteurActivite(String secteur)         { this.secteurActivite = secteur; }
+    public void   setAdresse(String adresse)               { this.adresse = adresse; }
 
-    public List<Utilisateur> getUtilisateurs()             { return utilisateurs; }
-    public void setUtilisateurs(List<Utilisateur> liste)   { this.utilisateurs = liste; }
+    public String getSecteurActivite()                     { return secteurActivite; }
+    public void   setSecteurActivite(String secteur)       { this.secteurActivite = secteur; }
 
     @Override
     public String toString() {
-        return "Entreprise{" +
-                "id="              + id            +
-                ", nom='"+ nom + '\'' +
-                ", siret='"        + siret         + '\'' +
-                ", email='"        + email         + '\'' +
+        return "Entreprise{id=" + id +
+                ", nom='"   + nom   + '\'' +
+                ", siret='" + siret + '\'' +
                 '}';
     }
 }

@@ -29,46 +29,37 @@ public class RegleEntreprise implements Serializable {
     @Column(name = "plafond_montant_retrait")
     private Double plafondMontantRetrait;
 
-    // Constructeurs
+    // ── Constructeurs ─────────────────────────────────────────────
     public RegleEntreprise() {}
 
     public RegleEntreprise(Double pourcentageSalaireMax, Integer nbRetraitMaxMois,
                            Integer jourClotureMensuelle, Double plafondMontantRetrait) {
         this.pourcentageSalaireMax = pourcentageSalaireMax;
-        this.nbRetraitMaxMois = nbRetraitMaxMois;
-        this.jourClotureMensuelle = jourClotureMensuelle;
+        this.nbRetraitMaxMois      = nbRetraitMaxMois;
+        this.jourClotureMensuelle  = jourClotureMensuelle;
         this.plafondMontantRetrait = plafondMontantRetrait;
     }
 
-    // Getters et Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    // ── Getters & Setters ─────────────────────────────────────────
+    public Long getId()                   { return id; }
+    public void setId(Long id)            { this.id = id; }
 
-    public Entreprise getEntreprise() { return entreprise; }
+    public Entreprise getEntreprise()     { return entreprise; }
+
+    // ← Simplifié : plus de référence croisée vers Entreprise
     public void setEntreprise(Entreprise entreprise) {
         this.entreprise = entreprise;
-        if (entreprise != null && entreprise.getRegleEntreprise() != this) {
-            entreprise.setRegleEntreprise(this);
-        }
     }
 
-    public Double getPourcentageSalaireMax() { return pourcentageSalaireMax; }
-    public void setPourcentageSalaireMax(Double pourcentageSalaireMax) {
-        this.pourcentageSalaireMax = pourcentageSalaireMax;
-    }
+    public Double getPourcentageSalaireMax()                          { return pourcentageSalaireMax; }
+    public void   setPourcentageSalaireMax(Double v)                  { this.pourcentageSalaireMax = v; }
 
-    public Integer getNbRetraitMaxMois() { return nbRetraitMaxMois; }
-    public void setNbRetraitMaxMois(Integer nbRetraitMaxMois) {
-        this.nbRetraitMaxMois = nbRetraitMaxMois;
-    }
+    public Integer getNbRetraitMaxMois()                              { return nbRetraitMaxMois; }
+    public void    setNbRetraitMaxMois(Integer v)                     { this.nbRetraitMaxMois = v; }
 
-    public Integer getJourClotureMensuelle() { return jourClotureMensuelle; }
-    public void setJourClotureMensuelle(Integer jourClotureMensuelle) {
-        this.jourClotureMensuelle = jourClotureMensuelle;
-    }
+    public Integer getJourClotureMensuelle()                          { return jourClotureMensuelle; }
+    public void    setJourClotureMensuelle(Integer v)                 { this.jourClotureMensuelle = v; }
 
-    public Double getPlafondMontantRetrait() { return plafondMontantRetrait; }
-    public void setPlafondMontantRetrait(Double plafondMontantRetrait) {
-        this.plafondMontantRetrait = plafondMontantRetrait;
-    }
+    public Double getPlafondMontantRetrait()                          { return plafondMontantRetrait; }
+    public void   setPlafondMontantRetrait(Double v)                  { this.plafondMontantRetrait = v; }
 }

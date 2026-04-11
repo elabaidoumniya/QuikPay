@@ -25,8 +25,7 @@
             }
             .confirm-overlay.active { display:flex; }
             .confirm-box {
-                background:var(--black-2);
-                border:1px solid rgba(192,57,43,0.4);
+                background:var(--black-2); border:1px solid rgba(192,57,43,0.4);
                 border-radius:14px; padding:32px 36px;
                 max-width:420px; width:90%; text-align:center;
                 box-shadow:0 20px 60px rgba(0,0,0,0.8);
@@ -43,19 +42,66 @@
             .btn-confirm-cancel {
                 background:transparent; color:var(--white-muted);
                 border:1px solid var(--border-2); padding:10px 28px;
-                border-radius:8px; font-size:0.9rem; cursor:pointer;
-                font-family:var(--font-body);
+                border-radius:8px; font-size:0.9rem; cursor:pointer; font-family:var(--font-body);
             }
+            .rh-section {
+                grid-column: 1 / -1;
+                background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.2);
+                border-radius: 12px; padding: 20px 24px; margin-top: 4px;
+            }
+            .rh-section-header { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+            .rh-section-icon {
+                width:32px; height:32px; background:rgba(201,168,76,0.15);
+                border:1px solid rgba(201,168,76,0.3); border-radius:8px;
+                display:flex; align-items:center; justify-content:center; font-size:0.9rem;
+            }
+            .rh-section-title {
+                font-size:0.85rem; font-weight:700; color:var(--gold,#c9a84c);
+                letter-spacing:0.05em; text-transform:uppercase;
+            }
+            .rh-section-subtitle { font-size:0.75rem; color:var(--white-muted,#a8a89a); margin-top:1px; }
+            .rh-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+            .rh-invitation-note {
+                grid-column:1/-1; display:flex; align-items:flex-start; gap:10px;
+                background:rgba(26,188,156,0.06); border:1px solid rgba(26,188,156,0.2);
+                border-radius:8px; padding:12px 14px; margin-top:4px;
+            }
+            .rh-invitation-note-icon { font-size:0.9rem; margin-top:1px; flex-shrink:0; }
+            .rh-invitation-note-text { font-size:0.78rem; color:var(--white-muted,#a8a89a); line-height:1.5; }
+            .rh-invitation-note-text strong { color:#1abc9c; }
+            .rh-badge {
+                display:inline-flex; align-items:center; gap:5px;
+                background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.25);
+                border-radius:6px; padding:2px 8px; font-size:0.72rem;
+                color:var(--gold,#c9a84c); font-weight:600;
+            }
+            .rh-badge.active { background:rgba(26,188,156,0.1); border-color:rgba(26,188,156,0.25); color:#1abc9c; }
+            .rh-badge.pending { background:rgba(230,126,34,0.1); border-color:rgba(230,126,34,0.25); color:#e67e22; }
+            .btn-reinvite {
+                background:rgba(201,168,76,0.12); border:1px solid rgba(201,168,76,0.3);
+                color:var(--gold,#c9a84c); padding:4px 10px; border-radius:6px;
+                font-size:0.75rem; font-weight:600; cursor:pointer;
+                font-family:var(--font-body); transition:background 0.2s;
+            }
+            .btn-reinvite:hover { background:rgba(201,168,76,0.22); }
+            .email-change-warning {
+                display:none; align-items:flex-start; gap:8px;
+                background:rgba(230,126,34,0.08); border:1px solid rgba(230,126,34,0.25);
+                border-radius:8px; padding:10px 12px; margin-top:8px;
+                font-size:0.78rem; color:#e67e22; line-height:1.5;
+            }
+            .email-change-warning.visible { display:flex; }
         </style>
 
-        <!-- Modal confirmation suppression -->
         <div id="confirmOverlay" class="confirm-overlay">
             <div class="confirm-box">
                 <div style="font-size:1.6rem;margin-bottom:12px;">&#127970;</div>
-                <div class="confirm-title">Supprimer <span id="confirmName" class="confirm-name"></span> ?</div>
+                <div class="confirm-title">
+                    Supprimer <span id="confirmName" class="confirm-name"></span> ?
+                </div>
                 <p class="confirm-msg">
-                    Cette action est irreversible.<br/>
-                    Tous les employes et regles associes seront supprimes.
+                    Cette action est irréversible.<br/>
+                    Tous les employés, le compte RH et les règles associés seront supprimés.
                 </p>
                 <div class="confirm-actions">
                     <button class="btn-confirm-cancel" onclick="closeConfirm()">Annuler</button>
@@ -73,21 +119,20 @@
 
         <h:form id="mainForm">
 
-            <!-- Bouton caché auto-dismiss -->
             <h:commandButton id="clearMsgBtn" style="display:none" action="#{adminBean.clearMessage}">
                 <f:ajax execute="@this" render="msgPanel"/>
             </h:commandButton>
 
-            <!-- Message -->
             <h:panelGroup id="msgPanel" layout="block">
                 <h:panelGroup rendered="#{not empty adminBean.message}" layout="block">
-                    <div class="#{adminBean.messageErreur ? 'alert alert-error alert-autodismiss' : 'alert alert-success alert-autodismiss'}">
+                    <div class="#{adminBean.messageErreur
+                                  ? 'alert alert-error alert-autodismiss'
+                                  : 'alert alert-success alert-autodismiss'}">
                         <h:outputText value="#{adminBean.message}"/>
                     </div>
                 </h:panelGroup>
             </h:panelGroup>
 
-            <!-- Bouton nouvelle entreprise -->
             <h:panelGroup rendered="#{!adminBean.showForm}" layout="block" style="margin-bottom:24px;">
                 <h:commandButton value="+ Nouvelle entreprise"
                                  styleClass="btn btn-gold"
@@ -96,59 +141,108 @@
                 </h:commandButton>
             </h:panelGroup>
 
-            <!-- Formulaire création / modification -->
             <h:panelGroup id="formPanel" layout="block">
                 <h:panelGroup rendered="#{adminBean.showForm}" layout="block">
                     <div class="form-panel">
                         <div class="form-panel-title">
-                            <h:outputText value="#{adminBean.modeEdition ? 'Modifier l entreprise' : '+ Nouvelle entreprise'}"/>
+                            <h:outputText value="#{adminBean.modeEdition
+                                                   ? 'Modifier l\'entreprise'
+                                                   : '+ Nouvelle entreprise'}"/>
                         </div>
                         <div class="form-grid">
 
-                            <div class="form-section-label">Informations legales</div>
-
+                            <div class="form-section-label">Informations légales</div>
                             <div class="form-group">
                                 <label class="form-label">Nom de l'entreprise *</label>
                                 <h:inputText value="#{adminBean.nom}" styleClass="form-input"
                                              placeholder="ex: TechMaroc SA" required="true"/>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Secteur d'activite</label>
+                                <label class="form-label">Secteur d'activité</label>
                                 <h:inputText value="#{adminBean.secteurActivite}" styleClass="form-input"
                                              placeholder="ex: Informatique, Finance..."/>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Numero SIRET *</label>
+                                <label class="form-label">Numéro SIRET *</label>
                                 <h:inputText value="#{adminBean.siret}" styleClass="form-input"
                                              placeholder="14 chiffres" required="true"/>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Numero SIREN</label>
+                                <label class="form-label">Numéro SIREN</label>
                                 <h:inputText value="#{adminBean.siren}" styleClass="form-input"
                                              placeholder="9 chiffres"/>
                             </div>
 
-                            <div class="form-section-label">Contact</div>
-
+                            <div class="form-section-label">Coordonnées</div>
                             <div class="form-group">
-                                <label class="form-label">Email *</label>
-                                <h:inputText value="#{adminBean.email}" styleClass="form-input"
-                                             placeholder="contact@entreprise.ma" required="true"/>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Telephone</label>
+                                <label class="form-label">Téléphone</label>
                                 <h:inputText value="#{adminBean.telephone}" styleClass="form-input"
                                              placeholder="ex: 0522123456"/>
                             </div>
                             <div class="form-group form-full">
-                                <label class="form-label">Adresse du siege</label>
+                                <label class="form-label">Adresse du siège</label>
                                 <h:inputText value="#{adminBean.adresse}" styleClass="form-input"
                                              placeholder="ex: 12 Avenue Hassan II, Casablanca"/>
                             </div>
 
+                            <div class="rh-section">
+                                <div class="rh-section-header">
+                                    <div class="rh-section-icon">&#128100;</div>
+                                    <div>
+                                        <div class="rh-section-title">Responsable RH</div>
+                                        <div class="rh-section-subtitle">
+                                            <h:outputText rendered="#{not adminBean.modeEdition}"
+                                                          value="Un email d'invitation sera envoyé automatiquement"/>
+                                            <h:outputText rendered="#{adminBean.modeEdition}"
+                                                          value="Modifier l'email relancera une invitation"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="rh-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">Prénom du RH *</label>
+                                        <h:inputText value="#{adminBean.rhPrenom}" styleClass="form-input"
+                                                     placeholder="ex: Fatima" required="true"/>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Nom du RH *</label>
+                                        <h:inputText value="#{adminBean.rhNom}" styleClass="form-input"
+                                                     placeholder="ex: Bennani" required="true"/>
+                                    </div>
+                                    <div class="form-group" style="grid-column:1/-1;">
+                                        <label class="form-label">Email du RH *</label>
+                                        <h:inputText value="#{adminBean.rhEmail}" styleClass="form-input"
+                                                     placeholder="rh@entreprise.ma" required="true"
+                                                     onchange="onRhEmailChange(this.value)"/>
+                                        <div id="emailChangeWarning" class="email-change-warning">
+                                            <span>&#9888;</span>
+                                            <span>Changer l'email désactivera l'ancien compte RH
+                                                et enverra une nouvelle invitation à cette adresse.</span>
+                                        </div>
+                                    </div>
+                                    <div class="rh-invitation-note">
+                                        <span class="rh-invitation-note-icon">&#128394;</span>
+                                        <span class="rh-invitation-note-text">
+                                            <h:outputText rendered="#{not adminBean.modeEdition}">
+                                                Le RH recevra un email avec un
+                                                <strong>lien d'activation valable 24h</strong>
+                                                pour définir son mot de passe et accéder à la plateforme.
+                                            </h:outputText>
+                                            <h:outputText rendered="#{adminBean.modeEdition}">
+                                                Email RH actuel&#160;:
+                                                <strong><h:outputText value="#{adminBean.rhEmailActuel}"/></strong>.
+                                                Modifiez-le uniquement si vous souhaitez changer de responsable RH.
+                                            </h:outputText>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="form-actions">
                                 <h:commandButton
-                                        value="#{adminBean.modeEdition ? 'Enregistrer les modifications' : 'Creer l entreprise'}"
+                                        value="#{adminBean.modeEdition
+                                                 ? 'Enregistrer les modifications'
+                                                 : 'Créer l\'entreprise et inviter le RH'}"
                                         styleClass="btn btn-gold"
                                         action="#{adminBean.sauvegarder}">
                                     <f:ajax execute="@form" render="formPanel tablePanel msgPanel"/>
@@ -160,17 +254,17 @@
                                     <f:ajax execute="@this" render="formPanel msgPanel"/>
                                 </h:commandButton>
                             </div>
-
                         </div>
                     </div>
                 </h:panelGroup>
             </h:panelGroup>
 
-            <!-- Fiche detail entreprise -->
             <h:panelGroup id="detailPanel" layout="block">
-                <h:panelGroup rendered="#{adminBean.showDetail and adminBean.entrepriseSelectionnee != null}" layout="block">
+                <h:panelGroup rendered="#{adminBean.showDetail and adminBean.entrepriseSelectionnee != null}"
+                              layout="block">
                     <div class="form-panel" style="border-color:rgba(201,168,76,0.4);">
-                        <div class="form-panel-title" style="display:flex;justify-content:space-between;align-items:center;">
+                        <div class="form-panel-title"
+                             style="display:flex;justify-content:space-between;align-items:center;">
                             <span>&#127970; Fiche Entreprise</span>
                             <h:commandButton value="Fermer"
                                              styleClass="btn btn-outline btn-sm"
@@ -181,43 +275,97 @@
                         </div>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px;">
                             <div>
-                                <div class="form-section-label" style="margin-bottom:14px;">Informations legales</div>
+                                <div class="form-section-label" style="margin-bottom:14px;">Informations légales</div>
                                 <table style="width:100%;border-collapse:collapse;">
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;width:40%;">Nom</td>
+                                    <tr>
+                                        <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;width:40%;">Nom</td>
                                         <td style="padding:7px 0;font-weight:600;color:var(--gold-light);">
-                                            <h:outputText value="#{adminBean.entrepriseSelectionnee.nom}"/></td></tr>
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">SIRET</td>
-                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.siret}"/></td></tr>
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">SIREN</td>
-                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.siren}"/></td></tr>
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Secteur</td>
-                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.secteurActivite}"/></td></tr>
+                                            <h:outputText value="#{adminBean.entrepriseSelectionnee.nom}"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">SIRET</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.siret}"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">SIREN</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.siren}"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Secteur</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.secteurActivite}"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Téléphone</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.telephone}"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Adresse</td>
+                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.adresse}"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Employés</td>
+                                        <td style="padding:7px 0;font-weight:600;color:var(--gold);">
+                                            <h:outputText value="#{adminBean.getNbUtilisateurs(adminBean.entrepriseSelectionnee.id)}"/>
+                                        </td>
+                                    </tr>
                                 </table>
                             </div>
                             <div>
-                                <div class="form-section-label" style="margin-bottom:14px;">Contact</div>
-                                <table style="width:100%;border-collapse:collapse;">
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;width:40%;">Email</td>
-                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.email}"/></td></tr>
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Telephone</td>
-                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.telephone}"/></td></tr>
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Adresse</td>
-                                        <td style="padding:7px 0;"><h:outputText value="#{adminBean.entrepriseSelectionnee.adresse}"/></td></tr>
-                                    <tr><td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Employes</td>
-                                        <td style="padding:7px 0;font-weight:600;color:var(--gold);">
-                                            <h:outputText value="#{adminBean.getNbUtilisateurs(adminBean.entrepriseSelectionnee.id)}"/></td></tr>
-                                </table>
+                                <div class="form-section-label" style="margin-bottom:14px;">Responsable RH</div>
+                                <h:panelGroup rendered="#{adminBean.rhDeLEntrepriseSelectionnee != null}" layout="block">
+                                    <table style="width:100%;border-collapse:collapse;">
+                                        <tr>
+                                            <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;width:40%;">Nom</td>
+                                            <td style="padding:7px 0;font-weight:600;color:var(--white);">
+                                                <h:outputText value="#{adminBean.rhDeLEntrepriseSelectionnee.prenom}"/>
+                                                &#160;
+                                                <h:outputText value="#{adminBean.rhDeLEntrepriseSelectionnee.nom}"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Email</td>
+                                            <td style="padding:7px 0;">
+                                                <h:outputText value="#{adminBean.rhDeLEntrepriseSelectionnee.email}"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:7px 0;color:var(--white-muted);font-size:0.8rem;">Statut</td>
+                                            <td style="padding:7px 0;">
+                                                <h:panelGroup rendered="#{adminBean.rhDeLEntrepriseSelectionnee.actif}" layout="inline">
+                                                    <span class="rh-badge active">&#10003; Actif</span>
+                                                </h:panelGroup>
+                                                <h:panelGroup rendered="#{not adminBean.rhDeLEntrepriseSelectionnee.actif}" layout="inline">
+                                                    <span class="rh-badge pending">&#8987; Invitation en attente</span>
+                                                </h:panelGroup>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    <h:panelGroup rendered="#{not adminBean.rhDeLEntrepriseSelectionnee.actif}"
+                                                  layout="block" style="margin-top:12px;">
+                                        <h:commandButton value="&#128394; Renvoyer l'invitation"
+                                                         styleClass="btn-reinvite"
+                                                         action="#{adminBean.renvoyerInvitation(adminBean.entrepriseSelectionnee.id)}">
+                                            <f:ajax execute="@this" render="detailPanel msgPanel"/>
+                                        </h:commandButton>
+                                    </h:panelGroup>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{adminBean.rhDeLEntrepriseSelectionnee == null}" layout="block">
+                                    <div style="color:var(--white-muted);font-size:0.85rem;font-style:italic;padding:12px 0;">
+                                        Aucun responsable RH assigné.
+                                    </div>
+                                </h:panelGroup>
                             </div>
                         </div>
                     </div>
                 </h:panelGroup>
             </h:panelGroup>
 
-            <!-- Tableau des entreprises -->
+            <!-- ══ Tableau — utilise adminBean.lignes (DTO pré-chargé) ══ -->
             <div class="table-panel">
                 <div class="table-header">
                     <span class="table-header-title">Liste des entreprises</span>
-                    <h:panelGroup rendered="#{not empty adminBean.entreprises}">
+                    <h:panelGroup rendered="#{not empty adminBean.lignes}">
                         <span class="table-header-count">
                             <h:outputText value="#{adminBean.nbEntreprises}"/> entreprises
                         </span>
@@ -225,67 +373,92 @@
                 </div>
 
                 <h:panelGroup id="tablePanel" layout="block">
-                    <h:panelGroup rendered="#{empty adminBean.entreprises}" layout="block">
+                    <h:panelGroup rendered="#{empty adminBean.lignes}" layout="block">
                         <div class="empty-state">
-                            Aucune entreprise enregistree.<br/>
-                            <small style="color:var(--white-muted);">Cliquez sur "+ Nouvelle entreprise" pour commencer.</small>
+                            Aucune entreprise enregistrée.<br/>
+                            <small style="color:var(--white-muted);">
+                                Cliquez sur "+ Nouvelle entreprise" pour commencer.
+                            </small>
                         </div>
                     </h:panelGroup>
 
-                    <h:panelGroup rendered="#{not empty adminBean.entreprises}" layout="block">
+                    <h:panelGroup rendered="#{not empty adminBean.lignes}" layout="block">
                         <table>
                             <thead>
                             <tr>
                                 <th>Entreprise</th>
-                                <th>Contact</th>
+                                <th>Responsable RH</th>
                                 <th>Secteur</th>
-                                <th>Employes</th>
+                                <th>Employés</th>
                                 <th>Actions</th>
                             </tr>
                             </thead>
                             <tbody>
-                            <c:forEach items="#{adminBean.entreprises}" var="ent">
+                            <c:forEach items="#{adminBean.lignes}" var="ligne">
                                 <tr>
                                     <td>
-                                        <span class="td-name"><h:outputText value="#{ent.nom}"/></span><br/>
-                                        <span class="td-muted">SIRET: <h:outputText value="#{ent.siret}"/></span>
+                                        <span class="td-name">
+                                            <h:outputText value="#{ligne.entreprise.nom}"/>
+                                        </span><br/>
+                                        <span class="td-muted">
+                                            SIRET: <h:outputText value="#{ligne.entreprise.siret}"/>
+                                        </span>
                                     </td>
                                     <td>
-                                        <span><h:outputText value="#{ent.email}"/></span><br/>
-                                        <span class="td-muted"><h:outputText value="#{ent.telephone}"/></span>
+                                        <h:panelGroup rendered="#{ligne.rh != null}" layout="block">
+                                            <span style="font-size:0.85rem;">
+                                                <h:outputText value="#{ligne.rh.prenom}"/>
+                                                &#160;
+                                                <h:outputText value="#{ligne.rh.nom}"/>
+                                            </span><br/>
+                                            <span class="td-muted" style="font-size:0.78rem;">
+                                                <h:outputText value="#{ligne.rh.email}"/>
+                                            </span><br/>
+                                            <h:panelGroup rendered="#{ligne.rh.actif}" layout="inline">
+                                                <span class="rh-badge active">&#10003; Actif</span>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{not ligne.rh.actif}" layout="inline">
+                                                <span class="rh-badge pending">&#8987; En attente</span>
+                                            </h:panelGroup>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{ligne.rh == null}" layout="inline">
+                                            <span class="td-muted">—</span>
+                                        </h:panelGroup>
                                     </td>
                                     <td class="td-muted">
-                                        <h:outputText value="#{ent.secteurActivite != null ? ent.secteurActivite : '—'}"/>
+                                        <h:outputText value="#{ligne.entreprise.secteurActivite != null
+                                                               ? ligne.entreprise.secteurActivite : '—'}"/>
                                     </td>
                                     <td>
-                                            <span style="color:var(--gold);font-weight:700;">
-                                                <h:outputText value="#{adminBean.getNbUtilisateurs(ent.id)}"/>
-                                            </span>
+                                        <span style="color:var(--gold);font-weight:700;">
+                                            <h:outputText value="#{ligne.nbUtilisateurs}"/>
+                                        </span>
                                     </td>
                                     <td>
                                         <div class="td-actions">
-                                            <!-- VOIR -->
                                             <h:commandButton value="Voir"
                                                              styleClass="btn btn-outline btn-sm"
-                                                             action="#{adminBean.voir(ent.id)}">
-                                                <f:ajax execute="@this" render="detailPanel formPanel msgPanel"/>
+                                                             action="#{adminBean.voir(ligne.entreprise.id)}">
+                                                <f:ajax execute="@this"
+                                                        render="detailPanel formPanel msgPanel"/>
                                             </h:commandButton>
-                                            <!-- MODIFIER -->
                                             <h:commandButton value="Modifier"
                                                              styleClass="btn btn-teal btn-sm"
-                                                             action="#{adminBean.editer(ent.id)}">
-                                                <f:ajax execute="@this" render="formPanel detailPanel tablePanel msgPanel"/>
+                                                             action="#{adminBean.editer(ligne.entreprise.id)}">
+                                                <f:ajax execute="@this"
+                                                        render="formPanel detailPanel tablePanel msgPanel"/>
                                             </h:commandButton>
-                                            <!-- SUPPRIMER -->
                                             <button type="button"
                                                     class="btn btn-red btn-sm"
-                                                    onclick="openConfirm('#{ent.nom}', 'mainForm:del_#{ent.id}')">
+                                                    onclick="openConfirm('#{ligne.entreprise.nom}',
+                                                             'mainForm:del_#{ligne.entreprise.id}')">
                                                 Supprimer
                                             </button>
-                                            <h:commandButton id="del_#{ent.id}"
+                                            <h:commandButton id="del_#{ligne.entreprise.id}"
                                                              style="display:none"
-                                                             action="#{adminBean.supprimer(ent.id)}">
-                                                <f:ajax execute="@this" render="tablePanel detailPanel msgPanel"/>
+                                                             action="#{adminBean.supprimer(ligne.entreprise.id)}">
+                                                <f:ajax execute="@this"
+                                                        render="tablePanel detailPanel msgPanel"/>
                                             </h:commandButton>
                                         </div>
                                     </td>
@@ -302,6 +475,7 @@
         <script type="text/javascript">
             //<![CDATA[
             var _pendingDeleteId = null;
+            var _rhEmailOriginal = '#{adminBean.rhEmailActuel}';
 
             function openConfirm(name, btnId) {
                 document.getElementById('confirmName').textContent = name;
@@ -322,6 +496,17 @@
             document.getElementById('confirmOverlay').addEventListener('click', function(e) {
                 if (e.target === this) closeConfirm();
             });
+
+            function onRhEmailChange(newVal) {
+                var warning = document.getElementById('emailChangeWarning');
+                if (!warning) return;
+                var modeEdition = ('#{adminBean.modeEdition}' === 'true');
+                if (modeEdition && _rhEmailOriginal && newVal !== _rhEmailOriginal) {
+                    warning.classList.add('visible');
+                } else {
+                    warning.classList.remove('visible');
+                }
+            }
             //]]>
         </script>
 

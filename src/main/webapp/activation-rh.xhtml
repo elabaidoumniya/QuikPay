@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>QuikPay — Activation de votre compte RH</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <h:outputStylesheet library="css" name="quikpay.css"/>
+    <style>
+        /* Votre style existant */
+        @keyframes fadeIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+        .fade-in { animation: fadeIn .6s ease .1s both; }
+        .input-group { position:relative; }
+        .input-icon {
+            position:absolute; left:14px; top:50%; transform:translateY(-50%);
+            color:var(--white-muted,#a8a89a); font-size:1rem; pointer-events:none;
+        }
+        .toggle-pwd {
+            position:absolute; right:14px; top:50%; transform:translateY(-50%);
+            color:var(--white-muted,#a8a89a); cursor:pointer;
+            background:none; border:none; padding:0; font-size:1rem;
+        }
+        .form-input-icon { padding-left:42px !important; padding-right:42px !important; }
+        .strength-bar { display:flex; gap:4px; margin-top:8px; height:4px; }
+        .strength-seg {
+            flex:1; border-radius:2px;
+            background:rgba(255,255,255,0.08); transition:background .3s;
+        }
+        .strength-seg.weak   { background:#e74c3c; }
+        .strength-seg.medium { background:#e67e22; }
+        .strength-seg.strong { background:#c9a84c; }
+        .strength-seg.great  { background:#1abc9c; }
+        .strength-label { font-size:0.75rem; color:var(--white-muted,#a8a89a); margin-top:5px; min-height:16px; }
+        .criteria-list { margin-top:12px; display:flex; flex-direction:column; gap:5px; }
+        .criteria-item {
+            display:flex; align-items:center; gap:8px;
+            font-size:0.78rem; color:var(--white-muted,#a8a89a); transition:color .2s;
+        }
+        .criteria-item.ok { color:#1abc9c; }
+        .criteria-item .dot-c {
+            width:6px; height:6px; border-radius:50%;
+            background:rgba(255,255,255,0.15); flex-shrink:0; transition:background .2s;
+        }
+        .criteria-item.ok .dot-c { background:#1abc9c; }
+        .success-checkmark {
+            width:64px; height:64px; border-radius:50%;
+            background:rgba(26,188,156,0.15); border:2px solid rgba(26,188,156,0.4);
+            display:flex; align-items:center; justify-content:center;
+            margin:0 auto 20px; font-size:1.8rem;
+        }
+        .entreprise-badge {
+            display:inline-flex; align-items:center; gap:8px;
+            background:rgba(201,168,76,0.1);
+            border:1px solid rgba(201,168,76,0.25);
+            border-radius:8px; padding:8px 14px;
+            margin-bottom:24px;
+        }
+        .entreprise-badge-icon { font-size:1rem; }
+        .entreprise-badge-name {
+            font-size:0.85rem; font-weight:700;
+            color:var(--gold,#c9a84c);
+        }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+        }
+        .alert-error {
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid rgba(231, 76, 60, 0.4);
+            color: #e74c3c;
+        }
+        .alert-success {
+            background: rgba(26, 188, 156, 0.15);
+            border: 1px solid rgba(26, 188, 156, 0.4);
+            color: #1abc9c;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <!-- ⚠️ CRUCIAL : f:metadata doit être DIRECTEMENT enfant de h:body ⚠️ -->
+    <f:metadata>
+        <f:viewParam name="token" value="#{activationRhBean.token}"/>
+        <f:event type="preRenderView" listener="#{activationRhBean.validerToken}"/>
+    </f:metadata>
+
+    <div class="login-page">
+
+        <!-- Gauche — branding -->
+        <div class="login-left" style="justify-content:center;align-items:center;">
+            <div class="login-brand" style="position:absolute;top:40px;left:64px;">
+                Quik<span>Pay</span>
+            </div>
+            <div style="text-align:center;position:relative;z-index:1;">
+                <svg viewBox="0 0 160 160" width="140" height="140"
+                     xmlns="http://www.w3.org/2000/svg" style="margin-bottom:24px;">
+                    <circle cx="80" cy="80" r="60"
+                            fill="rgba(201,168,76,0.06)"
+                            stroke="rgba(201,168,76,0.2)" stroke-width="1.5"/>
+                    <circle cx="80" cy="65" r="18"
+                            fill="none" stroke="#c9a84c" stroke-width="2"/>
+                    <path d="M50 112 Q50 90 80 90 Q110 90 110 112"
+                          fill="none" stroke="#c9a84c" stroke-width="2"
+                          stroke-linecap="round"/>
+                    <circle cx="80" cy="65" r="6" fill="#c9a84c"/>
+                    <circle cx="38" cy="50" r="2" fill="#e8c97a" opacity=".5"/>
+                    <circle cx="122" cy="58" r="1.5" fill="#c9a84c" opacity=".4"/>
+                    <circle cx="44" cy="115" r="1.5" fill="#e8c97a" opacity=".4"/>
+                    <circle cx="120" cy="108" r="2" fill="#c9a84c" opacity=".4"/>
+                </svg>
+                <h2 style="font-family:Georgia,serif;font-size:1.5rem;
+                           color:var(--white,#fff);margin:0 0 12px;font-weight:700;">
+                    Bienvenue sur QuikPay
+                </h2>
+                <p style="color:var(--white-muted,#a8a89a);font-size:0.85rem;
+                          line-height:1.7;max-width:280px;margin:0 auto 28px;">
+                    Activez votre compte Responsable RH en choisissant un mot de passe sécurisé.
+                </p>
+                <div style="display:flex;flex-direction:column;gap:10px;
+                            align-items:flex-start;padding-left:40px;">
+                    <div style="display:flex;align-items:center;gap:10px;
+                                color:var(--white-muted,#a8a89a);font-size:0.82rem;">
+                        <span style="width:6px;height:6px;border-radius:50%;
+                                     background:#c9a84c;display:inline-block;"></span>
+                        8 caractères minimum
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;
+                                color:var(--white-muted,#a8a89a);font-size:0.82rem;">
+                        <span style="width:6px;height:6px;border-radius:50%;
+                                     background:#c9a84c;display:inline-block;"></span>
+                        Au moins une majuscule
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;
+                                color:var(--white-muted,#a8a89a);font-size:0.82rem;">
+                        <span style="width:6px;height:6px;border-radius:50%;
+                                     background:#c9a84c;display:inline-block;"></span>
+                        Au moins un chiffre
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Droite -->
+        <div class="login-right">
+
+            <!-- Token invalide -->
+            <h:panelGroup rendered="#{not activationRhBean.tokenValide and empty activationRhBean.succes}"
+                          layout="block" style="width:100%;text-align:center;" styleClass="fade-in">
+                <div style="width:64px;height:64px;border-radius:50%;
+                            background:rgba(231,76,60,0.12);border:2px solid rgba(231,76,60,0.35);
+                            display:flex;align-items:center;justify-content:center;
+                            margin:0 auto 20px;font-size:1.8rem;">&#x2717;</div>
+                <div class="login-form-title" style="font-size:1.4rem;color:#e74c3c;">
+                    Lien invalide ou expiré
+                </div>
+                <p style="color:var(--white-muted,#a8a89a);font-size:0.9rem;
+                          line-height:1.7;max-width:320px;margin:16px auto 32px;">
+                    <h:outputText value="#{activationRhBean.erreur}"/>
+                </p>
+                <p style="color:var(--white-muted,#a8a89a);font-size:0.82rem;
+                          line-height:1.6;max-width:320px;margin:0 auto 24px;">
+                    Contactez votre administrateur QuikPay pour recevoir un nouveau lien d'activation.
+                </p>
+                <div style="text-align:center;margin-top:16px;">
+                    <a href="#{request.contextPath}/login.xhtml"
+                       style="color:var(--white-muted,#a8a89a);font-size:0.85rem;text-decoration:none;">
+                        &#x2190; Retour à la connexion
+                    </a>
+                </div>
+            </h:panelGroup>
+
+            <!-- Formulaire activation -->
+            <h:panelGroup rendered="#{activationRhBean.tokenValide and empty activationRhBean.succes}"
+                          layout="block" style="width:100%;" styleClass="fade-in">
+
+                <div class="login-form-title">Activez votre compte</div>
+                <div class="login-form-sub">
+                    Bonjour&#160;<strong style="color:var(--white,#fff);">
+                    <h:outputText value="#{activationRhBean.nomCompletRH}"/>
+                </strong>, choisissez votre mot de passe
+                </div>
+
+                <div style="margin:16px 0;">
+                    <div class="entreprise-badge">
+                        <span class="entreprise-badge-icon">&#127970;</span>
+                        <span class="entreprise-badge-name">
+                            <h:outputText value="#{activationRhBean.nomEntreprise}"/>
+                        </span>
+                    </div>
+                </div>
+
+                <h:form id="activationForm" styleClass="login-form">
+
+                    <h:inputHidden value="#{activationRhBean.token}"/>
+
+                    <h:panelGroup rendered="#{not empty activationRhBean.erreur}" layout="block">
+                        <div class="alert alert-error" style="animation:fadeIn .3s ease;">
+                            &#x26A0; <h:outputText value="#{activationRhBean.erreur}"/>
+                        </div>
+                    </h:panelGroup>
+
+                    <!-- Nouveau mot de passe -->
+                    <div class="form-group">
+                        <label class="form-label">Choisir un mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="pi pi-lock"/></span>
+                            <h:inputSecret id="pwd"
+                                           value="#{activationRhBean.motDePasse}"
+                                           styleClass="form-input form-input-icon"
+                                           placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;"
+                                           required="true"
+                                           redisplay="true"
+                                           onkeyup="evaluerForce(this.value)"/>
+                            <button type="button" class="toggle-pwd"
+                                    onclick="toggleVisibility('activationForm:pwd', this)">
+                                <i class="pi pi-eye" id="eyeIcon1"/>
+                            </button>
+                        </div>
+                        <div class="strength-bar">
+                            <div class="strength-seg" id="seg1"></div>
+                            <div class="strength-seg" id="seg2"></div>
+                            <div class="strength-seg" id="seg3"></div>
+                            <div class="strength-seg" id="seg4"></div>
+                        </div>
+                        <div class="strength-label" id="strengthLabel"></div>
+                        <div class="criteria-list">
+                            <div class="criteria-item" id="cr-length">
+                                <span class="dot-c"></span> 8 caractères minimum
+                            </div>
+                            <div class="criteria-item" id="cr-upper">
+                                <span class="dot-c"></span> Une lettre majuscule
+                            </div>
+                            <div class="criteria-item" id="cr-digit">
+                                <span class="dot-c"></span> Un chiffre
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confirmation -->
+                    <div class="form-group" style="margin-top:4px;">
+                        <label class="form-label">Confirmer le mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="pi pi-lock"/></span>
+                            <h:inputSecret id="confirmPwd"
+                                           value="#{activationRhBean.confirmMotDePasse}"
+                                           styleClass="form-input form-input-icon"
+                                           placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;"
+                                           required="true"
+                                           redisplay="true"
+                                           onkeyup="checkMatch()"/>
+                            <button type="button" class="toggle-pwd"
+                                    onclick="toggleVisibility('activationForm:confirmPwd', this)">
+                                <i class="pi pi-eye" id="eyeIcon2"/>
+                            </button>
+                        </div>
+                        <div id="matchMsg" style="font-size:0.78rem;margin-top:5px;min-height:16px;"></div>
+                    </div>
+
+                    <h:commandButton value="Activer mon compte"
+                                     styleClass="btn-login"
+                                     action="#{activationRhBean.activer}"
+                                     style="margin-top:12px;"/>
+
+                </h:form>
+            </h:panelGroup>
+
+            <!-- Succès -->
+            <h:panelGroup rendered="#{not empty activationRhBean.succes}"
+                          layout="block" style="width:100%;text-align:center;" styleClass="fade-in">
+                <div class="success-checkmark">&#x2713;</div>
+                <div class="login-form-title" style="font-size:1.4rem;">
+                    Compte activé !
+                </div>
+                <p style="color:var(--white-muted,#a8a89a);font-size:0.9rem;
+                          line-height:1.7;max-width:320px;margin:16px auto 8px;">
+                    <h:outputText value="#{activationRhBean.succes}"/>
+                </p>
+                <p style="color:var(--white-muted,#a8a89a);font-size:0.82rem;
+                          margin:0 auto 28px;max-width:320px;">
+                    Vous pouvez maintenant vous connecter avec votre email et le mot de passe que vous venez de définir.
+                </p>
+                <h:form>
+                    <h:commandButton value="Se connecter"
+                                     styleClass="btn-login"
+                                     action="#{activationRhBean.allerAuLogin}"
+                                     style="width:100%;"/>
+                </h:form>
+            </h:panelGroup>
+
+        </div>
+    </div>
+
+    <script>
+        //<![CDATA[
+        function toggleVisibility(inputId, btn) {
+            var input = document.getElementById(inputId);
+            var icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'pi pi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'pi pi-eye';
+            }
+        }
+
+        function evaluerForce(val) {
+            var segs    = ['seg1','seg2','seg3','seg4'];
+            var labels  = ['','Trop court','Faible','Moyen','Fort','Excellent'];
+            var classes = ['','','weak','medium','strong','great'];
+            var score   = 0;
+
+            if (val.length >= 8)           score++;
+            if (/[A-Z]/.test(val))         score++;
+            if (/[0-9]/.test(val))         score++;
+            if (/[^A-Za-z0-9]/.test(val))  score++;
+
+            segs.forEach(function(id, i) {
+                var el = document.getElementById(id);
+                el.className = 'strength-seg';
+                if (i < score && val.length > 0) el.classList.add(classes[score]);
+            });
+
+            var lbl = document.getElementById('strengthLabel');
+            lbl.textContent = val.length > 0 ? (labels[score] || 'Excellent') : '';
+            lbl.style.color = score <= 1 ? '#e74c3c'
+                : score === 2 ? '#e67e22'
+                    : score === 3 ? '#c9a84c'
+                        : '#1abc9c';
+
+            setCriteria('cr-length', val.length >= 8);
+            setCriteria('cr-upper',  /[A-Z]/.test(val));
+            setCriteria('cr-digit',  /[0-9]/.test(val));
+        }
+
+        function setCriteria(id, ok) {
+            var el = document.getElementById(id);
+            if (ok) { el.classList.add('ok'); } else { el.classList.remove('ok'); }
+        }
+
+        function checkMatch() {
+            var p1  = document.getElementById('activationForm:pwd');
+            var p2  = document.getElementById('activationForm:confirmPwd');
+            var msg = document.getElementById('matchMsg');
+            if (!p1 || !p2) return;
+            if (p2.value.length === 0) { msg.textContent = ''; return; }
+            if (p1.value === p2.value) {
+                msg.textContent = '\u2713 Les mots de passe correspondent';
+                msg.style.color = '#1abc9c';
+            } else {
+                msg.textContent = '\u2717 Les mots de passe ne correspondent pas';
+                msg.style.color = '#e74c3c';
+            }
+        }
+        //]]>
+    </script>
+
+</h:body>
+</html>

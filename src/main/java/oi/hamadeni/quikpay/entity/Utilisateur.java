@@ -43,6 +43,12 @@ public abstract class Utilisateur implements Serializable {
     @JoinColumn(name = "entreprise_id", nullable = true)
     private Entreprise entreprise;
 
+    @Column(nullable = false)
+  private boolean actif = true;
+
+  public boolean isActif()          { return actif; }
+   public void    setActif(boolean v){ this.actif = v; }
+
     protected Utilisateur() {}
 
     protected Utilisateur(String email, String password, String nom, String prenom, Role role) {

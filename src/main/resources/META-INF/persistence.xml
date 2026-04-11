@@ -18,6 +18,7 @@
         <class>oi.hamadeni.quikpay.entity.RegleEntreprise</class>
         <class>oi.hamadeni.quikpay.entity.Transaction</class>
         <class>oi.hamadeni.quikpay.entity.PasswordResetToken</class>
+         <class>oi.hamadeni.quikpay.entity.RhInvitationToken</class>
 
         <properties>
             <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>

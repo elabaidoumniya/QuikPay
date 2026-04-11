@@ -28,9 +28,10 @@ public class MailService {
     @Asynchronous
     public void envoyerInvitationRH(String destinataire,
                                     String nomEntreprise,
-                                    String token) {
-        String lien = APP_BASE_URL + "/activation-rh.xhtml?token=" + token;
-        String sujet = "QuikPay — Vous êtes invité(e) à rejoindre " + nomEntreprise;
+                                    String token,
+                                    String appBaseUrl) {       // ← paramètre ajouté
+        String lien = appBaseUrl + "/activation-rh.xhtml?token=" + token;
+        String sujet = "QuikPay \u2014 Vous \u00eates invit\u00e9(e) \u00e0 rejoindre " + nomEntreprise;
         String corps = buildInvitationRHHtml(destinataire, nomEntreprise, lien);
         envoyer(destinataire, sujet, corps);
     }

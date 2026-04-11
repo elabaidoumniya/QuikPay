@@ -120,6 +120,36 @@ public class UtilisateurDAO {
         }
     }
 
+    public Utilisateur findRhByEntrepriseId(Long entrepriseId) {
+        try {
+            // D'abord chercher le RH actif
+            return em.createQuery(
+                            "SELECT u FROM Utilisateur u " +
+                                    "WHERE u.entreprise.id = :eid " +
+                                    "AND u.role = oi.hamadeni.quikpay.enums.Role.RH " +
+                                    "AND u.actif = true",
+                            Utilisateur.class)
+                    .setParameter("eid", entrepriseId)
+                    .setMaxResults(1)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            // Sinon chercher le RH inactif (invitation en attente)
+            try {
+                return em.createQuery(
+                                "SELECT u FROM Utilisateur u " +
+                                        "WHERE u.entreprise.id = :eid " +
+                                        "AND u.role = oi.hamadeni.quikpay.enums.Role.RH " +
+                                        "ORDER BY u.id DESC",
+                                Utilisateur.class)
+                        .setParameter("eid", entrepriseId)
+                        .setMaxResults(1)
+                        .getSingleResult();
+            } catch (NoResultException ex) {
+                return null;
+            }
+        }
+    }
+
     public void delete(Utilisateur utilisateur) {
         em.remove(em.contains(utilisateur) ? utilisateur : em.merge(utilisateur));
     }
