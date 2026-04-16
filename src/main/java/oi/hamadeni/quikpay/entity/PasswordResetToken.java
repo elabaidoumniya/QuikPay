@@ -4,46 +4,37 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-
 @Entity
 @Table(name = "password_reset_tokens")
 public class PasswordResetToken implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /** Durée de validité du token en minutes */
-    public static final int EXPIRY_MINUTES = 30;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Token UUID généré aléatoirement */
-    @Column(nullable = false, unique = true, length = 64)
+    @Column(name = "token", nullable = false, unique = true, length = 255)
     private String token;
 
-    /** Utilisateur concerné */
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)  // CHANGÉ: EAGER au lieu de LAZY
     @JoinColumn(name = "utilisateur_id", nullable = false)
     private Utilisateur utilisateur;
 
-    /** Date/heure d'expiration */
-    @Column(nullable = false)
+    @Column(name = "expires_at", nullable = false)
     private LocalDateTime expiresAt;
 
-    /** true si le token a déjà été utilisé */
-    @Column(nullable = false)
+    @Column(name = "utilise", nullable = false)
     private boolean utilise = false;
 
-    /** Date de création */
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         if (expiresAt == null) {
-            expiresAt = createdAt.plusMinutes(EXPIRY_MINUTES);
+            expiresAt = createdAt.plusMinutes(30);
         }
     }
 
@@ -51,20 +42,22 @@ public class PasswordResetToken implements Serializable {
         return !utilise && LocalDateTime.now().isBefore(expiresAt);
     }
 
+    // Getters et Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public Long getId()                           { return id; }
+    public String getToken() { return token; }
+    public void setToken(String token) { this.token = token; }
 
-    public String getToken()                      { return token; }
-    public void   setToken(String token)          { this.token = token; }
+    public Utilisateur getUtilisateur() { return utilisateur; }
+    public void setUtilisateur(Utilisateur utilisateur) { this.utilisateur = utilisateur; }
 
-    public Utilisateur getUtilisateur()                       { return utilisateur; }
-    public void        setUtilisateur(Utilisateur utilisateur){ this.utilisateur = utilisateur; }
+    public LocalDateTime getExpiresAt() { return expiresAt; }
+    public void setExpiresAt(LocalDateTime expiresAt) { this.expiresAt = expiresAt; }
 
-    public LocalDateTime getExpiresAt()                       { return expiresAt; }
-    public void          setExpiresAt(LocalDateTime expiresAt){ this.expiresAt = expiresAt; }
+    public boolean isUtilise() { return utilise; }
+    public void setUtilise(boolean utilise) { this.utilise = utilise; }
 
-    public boolean isUtilise()                    { return utilise; }
-    public void    setUtilise(boolean utilise)    { this.utilise = utilise; }
-
-    public LocalDateTime getCreatedAt()           { return createdAt; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }
