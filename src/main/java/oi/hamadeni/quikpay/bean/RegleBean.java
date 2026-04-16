@@ -2,25 +2,26 @@ package oi.hamadeni.quikpay.bean;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
-import jakarta.enterprise.context.SessionScoped;
+import jakarta.enterprise.context.RequestScoped;  // ← CHANGÉ (était SessionScoped)
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import oi.hamadeni.quikpay.dao.RegleDAO;
-import oi.hamadeni.quikpay.entity.Entreprise;
+import oi.hamadeni.quikpay.dao.UtilisateurDAO;
 import oi.hamadeni.quikpay.entity.RegleEntreprise;
 import oi.hamadeni.quikpay.entity.Utilisateur;
+import oi.hamadeni.quikpay.enums.Role;
 
 import java.io.Serializable;
 
 @Named("regleBean")
-@SessionScoped
+@RequestScoped  // ← Stateless !
 public class RegleBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @EJB
-    private RegleDAO regleDAO;
+    @EJB private RegleDAO        regleDAO;
+    @EJB private UtilisateurDAO  utilisateurDAO;  // ← AJOUTÉ
 
     // Champs formulaire
     private Double  pourcentageSalaireMax;
@@ -32,24 +33,32 @@ public class RegleBean implements Serializable {
     private String  message;
     private boolean messageErreur = false;
 
-    @PostConstruct
-    public void init() {
-        chargerRegle();
-    }
-
-    // ── Récupère l'id de l'entreprise depuis la session (pas le proxy !) ──────
+    // ────────────────────────────────────────────────────────────────
+    // RÉCUPÉRATION DE L'ENTREPRISE VIA JWT
+    // ────────────────────────────────────────────────────────────────
     private Long getEntrepriseId() {
         try {
-            FacesContext ctx = FacesContext.getCurrentInstance();
-            HttpSession session = (HttpSession) ctx.getExternalContext().getSession(false);
-            if (session == null) return null;
-            Utilisateur u = (Utilisateur) session.getAttribute("utilisateurConnecte");
-            if (u == null || u.getEntreprise() == null) return null;
-            // Accéder à l'id UNIQUEMENT - pas besoin de session Hibernate pour ça
+            HttpServletRequest request = (HttpServletRequest) FacesContext.getCurrentInstance()
+                    .getExternalContext().getRequest();
+            Object userId = request.getAttribute("jwt_userId");
+            if (userId == null) return null;
+
+            Utilisateur u = utilisateurDAO.findById((Long) userId);
+            if (u == null || !Role.RH.equals(u.getRole())) return null;
+            if (u.getEntreprise() == null) return null;
+
             return u.getEntreprise().getId();
         } catch (Exception e) {
             return null;
         }
+    }
+
+    // ────────────────────────────────────────────────────────────────
+    // INIT
+    // ────────────────────────────────────────────────────────────────
+    @PostConstruct
+    public void init() {
+        chargerRegle();
     }
 
     private void chargerRegle() {
@@ -81,7 +90,9 @@ public class RegleBean implements Serializable {
         plafondMontantRetrait = 5000.0;
     }
 
-    // ── Sauvegarder ──────────────────────────────────────────────────────────
+    // ────────────────────────────────────────────────────────────────
+    // SAUVEGARDER
+    // ────────────────────────────────────────────────────────────────
     public String sauvegarder() {
         if (!valider()) return null;
 
@@ -103,7 +114,6 @@ public class RegleBean implements Serializable {
                 regleDAO.sauvegarder(existante);
                 message = "Règles mises à jour avec succès.";
             } else {
-                // Charger l'entreprise managée dans le DAO (nouvelle transaction)
                 RegleEntreprise nouvelle = new RegleEntreprise(
                         pourcentageSalaireMax,
                         nbRetraitMaxMois,
@@ -160,7 +170,9 @@ public class RegleBean implements Serializable {
         return true;
     }
 
-    // Getters & Setters
+    // ────────────────────────────────────────────────────────────────
+    // GETTERS & SETTERS
+    // ────────────────────────────────────────────────────────────────
     public Double getPourcentageSalaireMax()          { return pourcentageSalaireMax; }
     public void setPourcentageSalaireMax(Double v)    { this.pourcentageSalaireMax = v; }
     public Integer getNbRetraitMaxMois()              { return nbRetraitMaxMois; }

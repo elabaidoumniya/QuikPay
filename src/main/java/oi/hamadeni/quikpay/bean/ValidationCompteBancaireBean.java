@@ -2,10 +2,15 @@ package oi.hamadeni.quikpay.bean;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
-import jakarta.enterprise.context.SessionScoped;
+import jakarta.enterprise.context.RequestScoped;  // ← CHANGÉ (était SessionScoped)
+import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
+import jakarta.servlet.http.HttpServletRequest;
 import oi.hamadeni.quikpay.dao.CompteBancaireDAO;
+import oi.hamadeni.quikpay.dao.UtilisateurDAO;
 import oi.hamadeni.quikpay.entity.CompteBancaire;
+import oi.hamadeni.quikpay.entity.Utilisateur;
+import oi.hamadeni.quikpay.enums.Role;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -13,13 +18,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Named("validationCompteBancaireBean")
-@SessionScoped
+@RequestScoped  // ← Stateless !
 public class ValidationCompteBancaireBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @EJB
-    private CompteBancaireDAO compteBancaireDAO;
+    @EJB private CompteBancaireDAO compteBancaireDAO;
+    @EJB private UtilisateurDAO    utilisateurDAO;  // ← AJOUTÉ
 
     // ─── Tous les comptes chargés ──────────────────────────────────
     private List<CompteBancaire> tousLesComptes = new ArrayList<>();
@@ -41,25 +46,43 @@ public class ValidationCompteBancaireBean implements Serializable {
     private long nbTotal;
 
     // ────────────────────────────────────────────────────────────────
+    // RÉCUPÉRATION DU RH CONNECTÉ (vérification rôle)
+    // ────────────────────────────────────────────────────────────────
+    private boolean isRHConnecte() {
+        try {
+            HttpServletRequest request = (HttpServletRequest) FacesContext.getCurrentInstance()
+                    .getExternalContext().getRequest();
+            Object userId = request.getAttribute("jwt_userId");
+            if (userId == null) return false;
+
+            Utilisateur u = utilisateurDAO.findById((Long) userId);
+            return u != null && Role.RH.equals(u.getRole());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // ────────────────────────────────────────────────────────────────
     // INIT
     // ────────────────────────────────────────────────────────────────
     @PostConstruct
     public void init() {
-        chargerTout();
+        if (isRHConnecte()) {
+            chargerTout();
+        }
     }
 
     // ────────────────────────────────────────────────────────────────
     // CHARGEMENT
     // ────────────────────────────────────────────────────────────────
     private void chargerTout() {
-        tousLesComptes = compteBancaireDAO.findAll(); // méthode héritée de GenericDAOImpl
+        tousLesComptes = compteBancaireDAO.findAll();
         calculerStats();
         appliquerFiltre();
     }
 
     private void calculerStats() {
         nbTotal     = tousLesComptes.size();
-        // "En attente" = pas valide ET pas rejeté
         nbEnAttente = tousLesComptes.stream()
                 .filter(c -> !c.getEstValide() && !c.getEstRejete())
                 .count();
@@ -88,7 +111,7 @@ public class ValidationCompteBancaireBean implements Serializable {
                         .filter(CompteBancaire::getEstRejete)
                         .collect(Collectors.toList());
                 break;
-            default: // TOUS
+            default:
                 comptesFiltres = new ArrayList<>(tousLesComptes);
         }
     }
@@ -106,6 +129,8 @@ public class ValidationCompteBancaireBean implements Serializable {
     // ACTION : VALIDER UN COMPTE
     // ────────────────────────────────────────────────────────────────
     public void valider(Long compteId) {
+        if (!isRHConnecte()) return;
+
         try {
             CompteBancaire compte = compteBancaireDAO.findById(compteId);
             if (compte == null) {
@@ -115,9 +140,7 @@ public class ValidationCompteBancaireBean implements Serializable {
             compte.setEstValide(true);
             compte.setEstRejete(false);
             compteBancaireDAO.update(compte);
-
-            setSucces("Compte de " + compte.getTitulaire()
-                    + " (" + compte.getNomBanque() + ") validé avec succès.");
+            setSucces("Compte de " + compte.getTitulaire() + " validé avec succès.");
             chargerTout();
         } catch (Exception e) {
             setErreur("Erreur lors de la validation : " + e.getMessage());
@@ -128,6 +151,8 @@ public class ValidationCompteBancaireBean implements Serializable {
     // ACTION : REJETER UN COMPTE
     // ────────────────────────────────────────────────────────────────
     public void rejeter(Long compteId) {
+        if (!isRHConnecte()) return;
+
         try {
             CompteBancaire compte = compteBancaireDAO.findById(compteId);
             if (compte == null) {
@@ -136,9 +161,8 @@ public class ValidationCompteBancaireBean implements Serializable {
             }
             compte.setEstValide(false);
             compte.setEstRejete(true);
-            compte.setEstPrincipal(false); // ne peut pas être principal si rejeté
+            compte.setEstPrincipal(false);
             compteBancaireDAO.update(compte);
-
             setSucces("Compte de " + compte.getTitulaire() + " rejeté.");
             chargerTout();
         } catch (Exception e) {
@@ -150,6 +174,8 @@ public class ValidationCompteBancaireBean implements Serializable {
     // ACTION : DÉFINIR COMME PRINCIPAL
     // ────────────────────────────────────────────────────────────────
     public void definirPrincipal(Long compteId) {
+        if (!isRHConnecte()) return;
+
         try {
             CompteBancaire compte = compteBancaireDAO.findById(compteId);
             if (compte == null) {
@@ -160,18 +186,10 @@ public class ValidationCompteBancaireBean implements Serializable {
                 setErreur("Un compte non validé ne peut pas être défini comme principal.");
                 return;
             }
-
-            // Retirer le principal actuel pour cet employé
             compteBancaireDAO.resetComptePrincipal(compte.getEmploye().getId());
-
-            // Définir le nouveau principal
             compte.setEstPrincipal(true);
             compteBancaireDAO.update(compte);
-
-            setSucces("Compte principal de "
-                    + compte.getEmploye().getPrenom() + " "
-                    + compte.getEmploye().getNom()
-                    + " mis à jour : " + compte.getNomBanque() + ".");
+            setSucces("Compte principal mis à jour : " + compte.getNomBanque());
             chargerTout();
         } catch (Exception e) {
             setErreur("Erreur : " + e.getMessage());
@@ -182,18 +200,17 @@ public class ValidationCompteBancaireBean implements Serializable {
     // ACTION : SUPPRIMER UN COMPTE
     // ────────────────────────────────────────────────────────────────
     public void supprimer(Long compteId) {
+        if (!isRHConnecte()) return;
+
         try {
-            // findByIdEager charge l'entité avec JOIN FETCH employe
-            // pour éviter LazyInitializationException hors session
             CompteBancaire compte = compteBancaireDAO.findByIdEager(compteId);
             if (compte == null) {
                 setErreur("Compte introuvable.");
                 return;
             }
-            // On récupère les infos AVANT de supprimer
             String info = compte.getTitulaire() + " — " + compte.getNomBanque();
-            compteBancaireDAO.delete(compte); // passer l'entité, pas l'id
-            setSucces("Compte supprimé : " + info + ".");
+            compteBancaireDAO.delete(compte);
+            setSucces("Compte supprimé : " + info);
             chargerTout();
         } catch (Exception e) {
             setErreur("Erreur lors de la suppression : " + e.getMessage());

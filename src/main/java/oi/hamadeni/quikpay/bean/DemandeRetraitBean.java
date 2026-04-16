@@ -5,6 +5,7 @@ import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import oi.hamadeni.quikpay.dao.CompteBancaireDAO;
@@ -32,6 +33,9 @@ public class DemandeRetraitBean implements Serializable {
 
     // ─── Constante frais de service ──────────────────────────────
     private static final Double FRAIS_SERVICE = 10.0;
+
+    @Inject
+    private AuthBean authBean;
 
     // ─── EJBs ────────────────────────────────────────────────────
     @EJB
@@ -77,14 +81,13 @@ public class DemandeRetraitBean implements Serializable {
     @PostConstruct
     public void init() {
         // ── Récupérer l'utilisateur depuis la session ─────────────
-        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
-                .getExternalContext()
-                .getSession(false);
+//        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
+//                .getExternalContext()
+//                .getSession(false);
 
-        if (session == null) return;
+//        if (session == null) return;
 
-        Utilisateur utilisateur = (Utilisateur) session
-                .getAttribute("utilisateurConnecte");
+        Utilisateur utilisateur = authBean.getUtilisateurConnecte();
 
         if (utilisateur == null) return;
 

@@ -105,7 +105,7 @@ public class AuthBean implements Serializable {
 
         } catch (Exception e) {
             e.printStackTrace();
-            erreur = "Erreur de connexion. Veuillez réessayer.";
+            this.erreur = "Erreur : " + e.getMessage();
             return null;
         }
     }

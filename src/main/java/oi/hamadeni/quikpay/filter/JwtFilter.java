@@ -18,7 +18,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-//@WebFilter(urlPatterns = "/*")
+@WebFilter(urlPatterns = "/*")
 public class JwtFilter implements Filter {
 
     @EJB private JwtService     jwtService;
@@ -48,6 +48,8 @@ public class JwtFilter implements Filter {
         String path = request.getRequestURI();
         String contextPath = request.getContextPath();
         String relativePath = path.substring(contextPath.length());
+        //c'est pour debugger
+        System.out.println("DEBUG: Le Filtre JWT s'exécute pour le chemin : " + ((HttpServletRequest)req).getRequestURI());
 
         // ── 1. Routes publiques → laisser passer (NE PAS vérifier JWT) ──
         if (isPublicPath(relativePath)) {

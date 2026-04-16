@@ -2,7 +2,7 @@ package oi.hamadeni.quikpay.bean;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
-import jakarta.faces.view.ViewScoped;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Named;
 import oi.hamadeni.quikpay.dao.EntrepriseDAO;
 import oi.hamadeni.quikpay.dao.TransactionDAO;
@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 @Named("adminBean")
-@ViewScoped
+@RequestScoped
 public class AdminBean implements Serializable {
 
     private static final long serialVersionUID = 1L;

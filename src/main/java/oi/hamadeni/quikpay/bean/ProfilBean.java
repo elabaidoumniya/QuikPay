@@ -5,6 +5,7 @@ import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import oi.hamadeni.quikpay.dao.ContratDAO;
@@ -21,6 +22,9 @@ import java.io.Serializable;
 public class ProfilBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    @Inject
+    private AuthBean authBean;
 
     @EJB
     private EmployeDAO employeDAO;
@@ -46,13 +50,12 @@ public class ProfilBean implements Serializable {
     // ────────────────────────────────────────────────────────────
     @PostConstruct
     public void init() {
-        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
-                .getExternalContext().getSession(false);
+//        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
+//                .getExternalContext().getSession(false);
+//
+//        if (session == null) return;
 
-        if (session == null) return;
-
-        Utilisateur utilisateur = (Utilisateur) session
-                .getAttribute("utilisateurConnecte");
+        Utilisateur utilisateur = authBean.getUtilisateurConnecte();
 
         if (utilisateur == null) return;
         if (!Role.Employe.equals(utilisateur.getRole())) return;
