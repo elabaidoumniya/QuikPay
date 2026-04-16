@@ -43,7 +43,7 @@ public class CompteBancaire implements Serializable {
     private LocalDate dateCreation;
 
     // ─── Relation ManyToOne — FK vers employes ───────────────────
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "employe_id", nullable = false)
     private Employe employe;
 

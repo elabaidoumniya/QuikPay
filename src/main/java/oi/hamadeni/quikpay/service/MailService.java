@@ -10,7 +10,7 @@ import jakarta.mail.internet.MimeMessage;
 @Stateless
 public class MailService {
 
-    @Resource(lookup = "java:jboss/mail/QuikPay")
+//    @Resource(lookup = "java:jboss/mail/QuikPay")
     private Session mailSession;
 
     private static final String APP_BASE_URL = "http://localhost:8080/QuikPay-1.0-SNAPSHOT";

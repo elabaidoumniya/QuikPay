@@ -10,67 +10,99 @@
 
     <ui:define name="content">
 
-        <!-- ─── Page Header ─────────────────────────────────────── -->
-        <div class="page-header">
+        <style type="text/css">
+            /* Style pour l'affichage en lignes horizontales larges */
+            .stats-container {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-bottom: 32px;
+            }
+            .stat-row-card {
+                background: var(--black-2);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                padding: 18px 28px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                transition: var(--transition);
+            }
+            .stat-row-card:hover {
+                border-color: var(--gold);
+                background: var(--black-3);
+            }
+            .stat-label-text {
+                font-size: 1rem;
+                color: var(--white-2);
+                font-weight: 500;
+            }
+            .stat-value-container {
+                text-align: right;
+            }
+            .stat-value-text {
+                font-family: var(--font-body);
+                font-size: 1.4rem;
+                font-weight: 700;
+                color: var(--white);
+            }
+        </style>
+
+        <div class="page-header" style="border-bottom: none; margin-bottom: 15px;">
             <div>
-                <h1>Tableau de <span>Bord</span></h1>
-                <p class="page-subtitle">Bienvenue, #{dashboardEmployeBean.nomComplet}</p>
+                <p class="page-subtitle" style="font-size: 1.1rem; color: var(--white-muted);">
+                    Bienvenue, <strong>#{dashboardEmployeBean.nomComplet}</strong>
+                </p>
             </div>
             <a href="#{request.contextPath}/employe/retrait.xhtml" class="btn btn-gold">
-                <i class="pi pi-plus"/> Nouvelle demande
+                Nouvelle demande
             </a>
         </div>
 
-        <!-- ─── Stats ────────────────────────────────────────────── -->
-        <div class="stats-grid">
+        <div class="stats-container">
 
-            <div class="stat-card">
-                <div class="stat-label">Salaire Net</div>
-                <div class="stat-value gold">
-                    <h:outputText value="#{dashboardEmployeBean.salaireNet}">
-                        <f:convertNumber maxFractionDigits="0"
-                                         groupingUsed="true"/>
-                    </h:outputText>
-                    <span style="font-size:1rem;color:var(--white-muted);margin-left:4px;">DH</span>
+            <div class="stat-row-card">
+                <span class="stat-label-text">Salaire Net</span>
+                <div class="stat-value-container">
+                    <div class="stat-value-text" style="color: var(--white);">
+                        <h:outputText value="#{dashboardEmployeBean.salaireNet}">
+                            <f:convertNumber maxFractionDigits="0" groupingUsed="true"/>
+                        </h:outputText> DH
+                    </div>
                 </div>
-                <div class="stat-icon">💰</div>
             </div>
 
-            <div class="stat-card">
-                <div class="stat-label">Salaire Gagné</div>
-                <div class="stat-value teal">
-                    <h:outputText value="#{dashboardEmployeBean.salaireGagne}">
-                        <f:convertNumber maxFractionDigits="0"
-                                         groupingUsed="true"/>
-                    </h:outputText>
-                    <span style="font-size:1rem;color:var(--white-muted);margin-left:4px;">DH</span>
+            <div class="stat-row-card">
+                <span class="stat-label-text">Salaire Gagné</span>
+                <div class="stat-value-container">
+                    <div class="stat-value-text">
+                        <h:outputText value="#{dashboardEmployeBean.salaireGagne}">
+                            <f:convertNumber maxFractionDigits="0" groupingUsed="true"/>
+                        </h:outputText> DH
+                    </div>
                 </div>
-                <div class="stat-icon">📈</div>
             </div>
 
-            <div class="stat-card">
-                <div class="stat-label">Solde Retirable</div>
-                <div class="stat-value" style="color:var(--gold-light);">
-                    <h:outputText value="#{dashboardEmployeBean.salaireRetirable}">
-                        <f:convertNumber maxFractionDigits="0"
-                                         groupingUsed="true"/>
-                    </h:outputText>
-                    <span style="font-size:1rem;color:var(--white-muted);margin-left:4px;">DH</span>
+            <div class="stat-row-card">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <span class="stat-label-text">Solde Retirable</span>
+                    <p:tag value="#{dashboardEmployeBean.nbRetraitsRestants} restant(s)"
+                           severity="#{dashboardEmployeBean.nbRetraitsRestants == 0 ? 'danger' : 'success'}"
+                           style="font-size: 0.7rem;"/>
                 </div>
-                <div style="margin-top:12px;">
-                    <p:tag value="#{dashboardEmployeBean.nbRetraitsRestants} retrait(s) restant(s)"
-                           severity="#{dashboardEmployeBean.nbRetraitsRestants == 0 ? 'danger' : 'success'}"/>
+                <div class="stat-value-container">
+                    <div class="stat-value-text" style="color: var(--gold-light);">
+                        <h:outputText value="#{dashboardEmployeBean.salaireRetirable}">
+                            <f:convertNumber maxFractionDigits="0" groupingUsed="true"/>
+                        </h:outputText> DH
+                    </div>
                 </div>
-                <div class="stat-icon">🏦</div>
             </div>
 
         </div>
 
-        <!-- ─── Dernières Transactions ───────────────────────────── -->
         <div class="card card-gold">
-            <div class="card-title">
-                <i class="pi pi-history"/> Dernières Transactions
-            </div>
+            <div class="card-title">Dernières Transactions</div>
 
             <p:dataTable value="#{dashboardEmployeBean.dernieresTransactions}"
                          var="t"
@@ -80,24 +112,14 @@
 
                 <p:column headerText="Date demande">
                     <h:outputText value="#{t.dateDemande}">
-                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"
-                                           type="localDateTime"/>
-                    </h:outputText>
-                </p:column>
-
-                <p:column headerText="Date effective">
-                    <h:outputText value="#{t.dateEffective}">
-                        <f:convertDateTime pattern="dd/MM/yyyy"
-                                           type="localDate"/>
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="localDateTime"/>
                     </h:outputText>
                 </p:column>
 
                 <p:column headerText="Montant">
-                    <span style="font-weight:600;color:var(--gold-light);">
+                    <span style="font-weight:600; color:var(--gold-light);">
                         <h:outputText value="#{t.montant}">
-                            <f:convertNumber maxFractionDigits="2"
-                                             currencySymbol=" DH"
-                                             type="currency"/>
+                            <f:convertNumber maxFractionDigits="2" currencySymbol=" DH" type="currency"/>
                         </h:outputText>
                     </span>
                 </p:column>
@@ -112,7 +134,6 @@
                                        t.statut == 'ANNULEE'    ? 'secondary' :
                                        'info'}"/>
                 </p:column>
-
             </p:dataTable>
 
             <div style="margin-top:16px;">
@@ -122,5 +143,4 @@
         </div>
 
     </ui:define>
-
 </ui:composition>

@@ -48,8 +48,8 @@ public class UtilisateurDAO {
             Object[] row = (Object[]) em.createNativeQuery(
                             "SELECT id, email, password, nom, prenom " +
                                     "FROM utilisateurs " +
-                                    "WHERE email = :email AND role = 'Admin'")
-                    .setParameter("email", email)
+                                    "WHERE email = :1 AND role = 'Admin'")
+                    .setParameter(1, email)
                     .getSingleResult();
 
             RH admin = new RH();

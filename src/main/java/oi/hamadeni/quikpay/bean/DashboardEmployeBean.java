@@ -5,6 +5,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import oi.hamadeni.quikpay.dao.CompteBancaireDAO;
@@ -35,6 +36,9 @@ public class DashboardEmployeBean implements Serializable {
     @EJB
     private TransactionDAO transactionDAO;
 
+    @Inject
+    private NotificationBean notificationBean;
+
     // ─── Données affichées dans le dashboard ─────────────────────
     private Employe employe;
     private Double  salaireNet;
@@ -63,6 +67,8 @@ public class DashboardEmployeBean implements Serializable {
         if (!Role.Employe.equals(utilisateur.getRole())) return;
 
         employe = (Employe) utilisateur;
+
+        notificationBean.initForUser(String.valueOf(employe.getId()));
 
         // ── Calculs salaire ───────────────────────────────────────
         salaireNet         = salaireService.getSalaireNet(employe);
