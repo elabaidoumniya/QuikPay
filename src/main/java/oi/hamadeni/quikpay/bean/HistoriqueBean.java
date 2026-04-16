@@ -4,6 +4,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import oi.hamadeni.quikpay.dao.TransactionDAO;
@@ -26,6 +27,9 @@ public class HistoriqueBean implements Serializable {
 
     @EJB
     private TransactionDAO transactionDAO;
+
+    @Inject
+    private AuthBean authBean;
 
     // ─── Employé connecté ─────────────────────────────────────
     private Employe employe;
@@ -55,13 +59,12 @@ public class HistoriqueBean implements Serializable {
     // ────────────────────────────────────────────────────────────
     @PostConstruct
     public void init() {
-        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
-                .getExternalContext().getSession(false);
+//        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
+//                .getExternalContext().getSession(false);
+//
+//        if (session == null) return;
 
-        if (session == null) return;
-
-        Utilisateur utilisateur = (Utilisateur) session
-                .getAttribute("utilisateurConnecte");
+        Utilisateur utilisateur = authBean.getUtilisateurConnecte();
 
         if (utilisateur == null) return;
         if (!Role.Employe.equals(utilisateur.getRole())) return;

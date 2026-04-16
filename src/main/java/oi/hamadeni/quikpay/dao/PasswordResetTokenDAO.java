@@ -15,59 +15,39 @@ public class PasswordResetTokenDAO {
     @PersistenceContext(unitName = "QuikPayPU")
     private EntityManager em;
 
-
     public PasswordResetToken save(PasswordResetToken token) {
         em.persist(token);
         em.flush();
         return token;
     }
 
-
+    // Version ultra-simplifiée - sans JOIN, sans FETCH
     public PasswordResetToken findByToken(String tokenValue) {
         try {
             return em.createQuery(
-                            "SELECT t FROM PasswordResetToken t " +
-                                    "JOIN FETCH t.utilisateur " +
-                                    "WHERE t.token = :token",
+                            "SELECT t FROM PasswordResetToken t WHERE t.token = :token",
                             PasswordResetToken.class)
                     .setParameter("token", tokenValue)
                     .getSingleResult();
         } catch (NoResultException e) {
+            System.out.println("Token non trouvé: " + tokenValue);
+            return null;
+        } catch (Exception e) {
+            System.out.println("Erreur findByToken: " + e.getMessage());
+            e.printStackTrace();
             return null;
         }
     }
-
-    public List<PasswordResetToken> findActiveByUtilisateurId(Long utilisateurId) {
-        return em.createQuery(
-                        "SELECT t FROM PasswordResetToken t " +
-                                "WHERE t.utilisateur.id = :uid " +
-                                "AND t.utilise = false " +
-                                "AND t.expiresAt > :now",
-                        PasswordResetToken.class)
-                .setParameter("uid", utilisateurId)
-                .setParameter("now", LocalDateTime.now())
-                .getResultList();
-    }
-
 
     public PasswordResetToken update(PasswordResetToken token) {
         return em.merge(token);
     }
 
-    public int invalidateAllForUser(Long utilisateurId) {
-        return em.createQuery(
-                        "UPDATE PasswordResetToken t " +
-                                "SET t.utilise = true " +
-                                "WHERE t.utilisateur.id = :uid AND t.utilise = false")
-                .setParameter("uid", utilisateurId)
-                .executeUpdate();
-    }
-
-    public int deleteExpired() {
-        return em.createQuery(
-                        "DELETE FROM PasswordResetToken t " +
-                                "WHERE t.expiresAt < :limit")
-                .setParameter("limit", LocalDateTime.now().minusHours(24))
+    public void invalidateAllForUser(Long utilisateurId) {
+        em.createQuery(
+                        "UPDATE PasswordResetToken t SET t.utilise = true " +
+                                "WHERE t.utilisateur.id = :userId AND t.utilise = false")
+                .setParameter("userId", utilisateurId)
                 .executeUpdate();
     }
 }

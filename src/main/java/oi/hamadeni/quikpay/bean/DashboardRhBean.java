@@ -2,8 +2,10 @@ package oi.hamadeni.quikpay.bean;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import oi.hamadeni.quikpay.dao.CompteBancaireDAO;
@@ -17,10 +19,12 @@ import java.io.Serializable;
 import java.util.List;
 
 @Named("dashboardRhBean")
-@SessionScoped
+@RequestScoped
 public class DashboardRhBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
+    @Inject
+    private AuthBean authBean;
 
     @EJB private EmployeDAO        employeDAO;
     @EJB private ContratDAO        contratDAO;
@@ -48,10 +52,8 @@ public class DashboardRhBean implements Serializable {
     // ────────────────────────────────────────────────────────────────
     private Utilisateur getUtilisateurConnecte() {
         try {
-            HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
-                    .getExternalContext().getSession(false);
-            if (session == null) return null;
-            return (Utilisateur) session.getAttribute("utilisateurConnecte");
+            Utilisateur utilisateur = authBean.getUtilisateurConnecte();
+            return utilisateur ;
         } catch (Exception e) {
             return null;
         }

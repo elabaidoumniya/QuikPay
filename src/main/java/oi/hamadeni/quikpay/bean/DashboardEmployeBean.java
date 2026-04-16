@@ -5,6 +5,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import oi.hamadeni.quikpay.dao.CompteBancaireDAO;
@@ -26,6 +27,9 @@ public class DashboardEmployeBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @Inject
+    private AuthBean authBean;
+
     @EJB
     private SalaireService salaireService;
 
@@ -34,6 +38,9 @@ public class DashboardEmployeBean implements Serializable {
 
     @EJB
     private TransactionDAO transactionDAO;
+
+    @Inject
+    private NotificationBean notificationBean;
 
     // ─── Données affichées dans le dashboard ─────────────────────
     private Employe employe;
@@ -49,20 +56,25 @@ public class DashboardEmployeBean implements Serializable {
     @PostConstruct
     public void init() {
         // ── Récupérer l'utilisateur depuis la session ─────────────
-        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
-                .getExternalContext()
-                .getSession(false);
+//        HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
+//                .getExternalContext()
+//                .getSession(false);
+//
+//        if (session == null) return;
 
-        if (session == null) return;
+        Utilisateur utilisateur = authBean.getUtilisateurConnecte();
 
-        Utilisateur utilisateur = (Utilisateur) session.getAttribute("utilisateurConnecte");
-
-        if (utilisateur == null) return;
+        if (utilisateur == null) {
+            System.out.println("DEBUG: Utilisateur non trouvé via JWT");
+            return;
+        }
 
         // ── Vérifier que le rôle est bien EMPLOYE ─────────────────
         if (!Role.Employe.equals(utilisateur.getRole())) return;
 
         employe = (Employe) utilisateur;
+
+        notificationBean.initForUser(String.valueOf(employe.getId()));
 
         // ── Calculs salaire ───────────────────────────────────────
         salaireNet         = salaireService.getSalaireNet(employe);

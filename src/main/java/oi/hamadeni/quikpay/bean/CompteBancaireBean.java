@@ -2,9 +2,11 @@ package oi.hamadeni.quikpay.bean;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import oi.hamadeni.quikpay.dao.CompteBancaireDAO;
@@ -19,10 +21,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Named("compteBancaireBean")
-@SessionScoped  // ← WAS @RequestScoped — le bean mourait entre le rendu et le submit Ajax
+@RequestScoped // ← WAS @RequestScoped — le bean mourait entre le rendu et le submit Ajax
 public class CompteBancaireBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    @Inject
+    private AuthBean authBean;
 
     @EJB
     private CompteBancaireDAO compteBancaireDAO;
@@ -49,24 +54,24 @@ public class CompteBancaireBean implements Serializable {
     // ────────────────────────────────────────────────────────────
     @PostConstruct
     public void init() {
-        rechercherEmployeEnSession();
+        rechercherEmploye();
         chargerComptes();
     }
 
     // ────────────────────────────────────────────────────────────
     // RECHERCHE EMPLOYE EN SESSION
     // ────────────────────────────────────────────────────────────
-    private void rechercherEmployeEnSession() {
+    private void rechercherEmploye() {
         try {
-            HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
-                    .getExternalContext().getSession(false);
+//            HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
+//                    .getExternalContext().getSession(false);
+//
+//            if (session == null) {
+//                System.out.println("[CompteBancaireBean] Session null !");
+//                return;
+//            }
 
-            if (session == null) {
-                System.out.println("[CompteBancaireBean] Session null !");
-                return;
-            }
-
-            Utilisateur utilisateur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+            Utilisateur utilisateur = authBean.getUtilisateurConnecte();
 
             if (utilisateur == null) {
                 System.out.println("[CompteBancaireBean] Aucun utilisateur en session !");
@@ -119,7 +124,7 @@ public class CompteBancaireBean implements Serializable {
         // ── Vérification session ──────────────────────────────
         if (employe == null) {
             // Tentative de récupération depuis la session
-            rechercherEmployeEnSession();
+            rechercherEmploye();
         }
 
         if (employe == null) {

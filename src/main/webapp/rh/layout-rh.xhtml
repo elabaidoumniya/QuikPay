@@ -28,6 +28,17 @@
             background: rgba(192,57,43,0.25) !important;
             border-color: rgba(231,76,60,0.5) !important;
         }
+
+        /* Style pour le nom de l'utilisateur connecté */
+        .topbar-user .user-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--white);
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     </style>
 </h:head>
 
@@ -38,7 +49,6 @@
         <span class="topbar-page">Ressources Humaines</span>
         <div class="topbar-spacer"/>
         <div class="topbar-nav">
-            <!-- active détecté automatiquement via servletPath -->
             <a href="/QuikPay-1.0-SNAPSHOT/rh/dashboard.xhtml"
                class="#{request.servletPath.contains('dashboard') ? 'active' : ''}">
                 Tableau de bord
@@ -49,7 +59,7 @@
             </a>
             <a href="/QuikPay-1.0-SNAPSHOT/rh/validation-comptes.xhtml"
                class="#{request.servletPath.contains('validation') ? 'active' : ''}">
-                 Comptes Bancaires
+                Comptes Bancaires
             </a>
             <a href="/QuikPay-1.0-SNAPSHOT/rh/regles.xhtml"
                class="#{request.servletPath.contains('regles') ? 'active' : ''}">
@@ -58,7 +68,7 @@
         </div>
         <div class="topbar-user">
             <div class="avatar">RH</div>
-            <span>Responsable RH</span>
+            <span class="user-name">#{authBean.emailConnecte}</span>
             <h:form style="margin:0;">
                 <h:commandButton value="Déconnexion"
                                  action="#{authBean.logout}"
