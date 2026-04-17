@@ -10,6 +10,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
 import oi.hamadeni.quikpay.dao.CompteBancaireDAO;
+import oi.hamadeni.quikpay.dao.EmployeDAO;
 import oi.hamadeni.quikpay.entity.CompteBancaire;
 import oi.hamadeni.quikpay.entity.Employe;
 import oi.hamadeni.quikpay.entity.Utilisateur;
@@ -34,6 +35,8 @@ public class CompteBancaireBean implements Serializable {
 
     // ─── Employé connecté ─────────────────────────────────────
     private Employe employe;
+    @EJB
+    private EmployeDAO employeDAO;
 
     // ─── Liste des comptes ────────────────────────────────────
     private List<CompteBancaire> comptes = new ArrayList<>();
